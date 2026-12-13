@@ -107,3 +107,7 @@ make sim-i2c ESP_EMU=/绝对路径/esp-emu
 - 镜像只有一个 RAM 加载段。自写封装脚本从 ELF 取出指令和入口地址，加上 ESP32-C3 镜像头、段校验和和 SHA-256。镜像头设置 DIO、40 MHz 和 4 MiB。Flash 上只需 `0x0` 处的这份独立镜像。 [ESP32-C3 ROM 镜像格式](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/firmware-image-format.html)
 - ROM 将代码加载到片内 SRAM 并跳到 `0x40380400`。汇编入口关闭中断、设置栈后跳到 C 主体。C 主体通过内存映射寄存器处理启动阶段的看门狗，轮询 UART0 的发送 FIFO 输出字节，并用芯片的 16 MHz 系统计时器控制一秒间隔。 [ESP32-C3 技术参考手册](https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf)
 - 主机脚本通过 UART0 发送 SLIP 格式的 ROM 下载命令。它识别芯片、检查下载模式和 Flash 安全配置后写入镜像，并请 ROM 计算 Flash 中的数据 MD5，然后与本地镜像比较。 [ESP32-C3 ROM 串口协议](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/serial-protocol.html)
+
+## 许可证
+
+GAgent 的原创代码和文档采用 [MIT 许可证](LICENSE)。另有许可声明的文件及第三方依赖遵循各自的许可证。

@@ -1,0 +1,58 @@
+C3 WPA2 PBKDF2 software versus hardware SHA-1
+ESP32-C3-DevKitC-02U revision v0.4, JEDEC 5e:4016, same 2.4 GHz WPA2-PSK/CCMP hotspot and external antenna.
+80 MHz CPU, 40 MHz DIO Flash. Both variants use the same fast ARP address conflict check and DHCP option 6 DNS.
+The software build and the hardware build use the same pinned WPA PBKDF2 and HMAC code.
+The hardware build substitutes PIO SHA-1 only within PBKDF2 and retains software fallback.
+Reused ESP-IDF v6.0.1 source at 8c19b156084a0753687347cca1f5355782893533; radio archives unchanged.
+
+Images and verified flash
+hardware production, uninstrumented 442648 B, offset=0x0, erase=[0x0,0x6d000), sha256=662397374b62c81ab4490e8477753be1723493afaabd1f25d5494404a74901cb
+software profile 442712 B, offset=0x0, erase=[0x0,0x6d000), sha256=0b510fd2fcf9bd4bd4b2b84bd23f017fdc1fcc53b8aa673e663e8e76a38085fc
+hardware profile 442712 B, offset=0x0, erase=[0x0,0x6d000), sha256=28d1a40180620b936a0d4630530b952c4867f75b564618ab7cf0479d03b762a8
+public-vector check 133220 B, offset=0x0, erase=[0x0,0x21000), sha256=7b085fec5eeb60f93bf14a5a70883cc53ded4f1fc37b09097f5ef74d8ea4fa89
+scan visibility check 438632 B, offset=0x0, erase=[0x0,0x6c000), sha256=47c8fcdacebc8a78870286d3893174ca49dc60df1fb2abbd5c04b1d1ba56a8a1
+
+SHA-1 and PBKDF2 known-answer tests
+QEMU passed ten fragmented SHA-1 inputs including empty, abc, padding boundaries and multi-block inputs.
+Each test includes a second independent digest in the same claim and reclaims ownership for the next test.
+Three independently computed synthetic PMKs match both backends at 4096 rounds; no keys are output.
+QEMU independently passed the known answers through the default, uninstrumented PBKDF2 dispatcher.
+The hardware and software timed images were each rebuilt byte-for-byte.
+Actual C3 UART evidence and public-vector derivation times, from the standalone image's boot clock:
+WIFI SHA_KAT pbkdf2_case=1 software_us=6829987 hardware_us=1864811
+WIFI SHA_KAT pbkdf2_case=2 software_us=6820389 hardware_us=1857965
+WIFI SHA_KAT pbkdf2_case=3 software_us=6882449 hardware_us=1920242
+WIFI SHA_KAT pass sha1_cases=10 pbkdf2_cases=3
+
+Timing
+Software then hardware, 10 EN resets per build. Host first-byte timestamps use 115200 8N1 and the same start clock.
+PBKDF2 and EAPOL durations are C3-clock values, output after DNS_OK to keep probe UART traffic out of the timing interval.
+EAPOL begins at the first pairwise M1 accepted for supplicant dispatch and ends at the local auth_done call.
+WPA2 begins at host password write end and ends at ASSOCIATED receipt. EN-to-DNS ends at DNS_OK receipt.
+Milliseconds min / median / max. Summary includes only expected backends with complete successful network traces.
+The uninstrumented production build was built and exercised by the QEMU dispatcher test; actual live timings use the profiles.
+WPA2 profile probes emit durations and call counts only. Failed associations do not supply post-DNS PBKDF2 or EAPOL telemetry.
+software: 7/10 qualifying network={'firmware_error': 3, 'pass': 7} backend={'missing': 3, 'expected': 7}
+  Failed trials (trial, stage, reason): [('1', 'association', '2'), ('2', 'association', '201'), ('5', 'association', '201')]
+  pbkdf2 n=7 1712.663 / 1712.703 / 1712.722
+  eapol n=7 27.676 / 46.051 / 104.944
+  wpa2 n=7 1855.851 / 1868.678 / 1985.682
+  dhcp n=7 1038.050 / 1044.238 / 1786.681
+  dns n=7 12.036 / 16.397 / 86.251
+  dns_ok n=7 4361.070 / 4394.270 / 5143.253
+  driver_ready n=7 102.675 / 103.531 / 115.430
+  scan n=7 1344.000 / 1344.502 / 1345.474
+hardware: 7/10 qualifying network={'pass': 7, 'firmware_error': 3} backend={'expected': 7, 'missing': 3}
+  Failed trials (trial, stage, reason): [('2', 'association', '204'), ('7', 'association', '201'), ('9', 'association', '204')]
+  pbkdf2 n=7 430.881 / 430.933 / 430.948
+  eapol n=7 30.880 / 44.207 / 136.227
+  wpa2 n=7 542.420 / 581.334 / 615.965
+  dhcp n=7 1027.873 / 1049.664 / 1082.927
+  dns n=7 15.107 / 17.869 / 24.553
+  dns_ok n=7 3081.550 / 3104.008 / 3130.729
+  driver_ready n=7 102.802 / 105.020 / 106.512
+  scan n=7 1343.684 / 1344.423 / 1346.069
+
+Restoration
+[0,0xa7000) restored and read back byte-identically at 115200 baud, SHA-256 83234360113a181fcfb3317044ff3d89d06e67c4e88d6a5e8b31013d29cbc8f4.
+Original UART application emitted four lines of hello world after reset. Serial port released.

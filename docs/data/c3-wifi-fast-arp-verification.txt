@@ -1,0 +1,68 @@
+C3 Wi-Fi Station fast ARP address check comparison
+ESP32-C3-DevKitC-02U, revision v0.4, JEDEC 5e:4016, 4 MiB, same external antenna and 2.4 GHz WPA2/CCMP hotspot.
+CPU 80 MHz, Flash DIO 40 MHz. Same DHCP option 6 and single example.com A query to UDP/53.
+Batch order: GAgents fast ARP, GAgents full ACD, ESP-IDF v6.0.1 fast ARP.
+One monotonic Mac clock, 115200 8N1, 100 ms EN pulse. UART timestamps record the read containing the marker's first byte.
+CSV fields ending in _us are microseconds; absolute timestamps start at EN release request. Per-phase durations are subtractions within trials.
+Scan = DRIVER_READY to SCAN_FOUND; WPA2 = UART password write finished to ASSOCIATED (includes station configuration and authentication).
+DHCP = ASSOCIATED to IP_READY; DNS = IP_READY to DNS_OK. SCAN_FOUND to password write is listed separately.
+Host USB and UART delivery are included. Adjacent markers carried in one host read can have equal timestamps.
+
+Verified flash layout
+gagents-fast-arp: station.bin, 442648 B, offset 0x0, erase [0x0,0x6d000), sha256 9828036e7772f7fa83149fb4ca38b7ebfb7041bd894984b8d11a834df169982e
+  109 sectors, 446464 bytes
+gagents-full-acd: station.bin, 442712 B, offset 0x0, erase [0x0,0x6d000), sha256 1e418f415d9154e65cfdbd266f811e4a44d89b6513c90fe901292b4af641ab58
+  109 sectors, 446464 bytes
+idf-normal: bootloader.bin, 18592 B, offset 0x0, erase [0x0,0x5000), sha256 757a58de424f38d4f0ae793b2c8f3396c613a5b4470aef29706de6c7e3bc83a8
+idf-normal: partition-table.bin, 3072 B, offset 0x8000, erase [0x8000,0x9000), sha256 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+idf-normal: gagents_c3.bin, 598784 B, offset 0x10000, erase [0x10000,0xa3000), sha256 53c939e012672927d31f28f1d6721c7f900c208069804dbcbf43889b517c35c2
+  153 sectors, 626688 bytes
+scan-diag: station.bin, 438632 B, offset 0x0, erase [0x0,0x6c000), sha256 47c8fcdacebc8a78870286d3893174ca49dc60df1fb2abbd5c04b1d1ba56a8a1
+  108 sectors, 442368 bytes
+GAgents fast ARP image built twice byte-identically; uses pinned IDF 8c19b156084a0753687347cca1f5355782893533 components/lwip/port/acd_dhcp_check.c in its existing NO_SYS=1 stack.
+Baseline and ESP-IDF images are the exact previously benchmarked formal images.
+
+Live timing samples, milliseconds min / median / max
+gagents-fast-arp: {'pass': 10}
+  driver_ready: n=10 102.878 / 104.843 / 111.758
+  scan: n=10 1342.249 / 1344.030 / 1346.954
+  wpa2: n=10 1824.326 / 1836.405 / 1890.334
+  dhcp: n=10 1030.902 / 1068.588 / 2905.966
+  dns: n=10 15.303 / 18.939 / 244.069
+  dns_ok: n=10 4339.585 / 4386.953 / 6445.645
+  scan_to_password: n=10 0.037 / 0.094 / 0.712
+gagents-full-acd: {'pass': 10}
+  driver_ready: n=10 101.260 / 103.293 / 105.325
+  scan: n=10 1343.696 / 1344.563 / 1344.888
+  wpa2: n=10 1827.947 / 1868.609 / 2790.683
+  dhcp: n=10 7010.433 / 7359.090 / 8606.489
+  dns: n=10 14.741 / 29.242 / 42.921
+  dns_ok: n=10 10338.926 / 10707.410 / 11930.200
+  scan_to_password: n=10 0.039 / 0.110 / 0.218
+idf-normal: {'pass': 10}
+  driver_ready: n=10 259.500 / 261.033 / 274.533
+  scan: n=10 1324.677 / 1340.798 / 1342.050
+  wpa2: n=10 304.803 / 325.476 / 414.878
+  dhcp: n=10 1019.471 / 1022.937 / 1137.326
+  dns: n=10 11.885 / 13.747 / 18.563
+  dns_ok: n=10 2948.529 / 2973.045 / 3069.864
+  scan_to_password: n=10 0.040 / 0.134 / 0.260
+
+Offline fixture on the candidate network stack
+Nine scenarios: ordinary and routed DNS, missing resolver, empty answer, wrong port, timeout, UDP echo, and a conflicting ARP reply on each of the first and second checks in separate runs.
+Both conflicts resulted in DHCPDECLINE while unbound. DNS started only after a different offered address completed the check. Successful ACK to lease binding was 1000 ms on simulated ticks.
+
+Original flash restoration
+[0,0xa7000) backed up and compared to the prior verified readback before flashing.
+Restored and read back at 115200 baud. Byte-identical SHA-256 83234360113a181fcfb3317044ff3d89d06e67c4e88d6a5e8b31013d29cbc8f4.
+Original UART application emitted four lines of hello world after reset.
+
+Two scan pilots before the timed hotspot was confirmed
+Preserved separately from the three reentry batches: 60 trials, {('firmware_error', 'scan'): 60}.
+The user requested reentry. Both pilots stopped before password transmission, and the inputs were not recorded.
+
+Sanitized RF scan probe before timed batches
+trial=1 WIFI SCAN_DIAG total=13 matched=0 accepted=0 channel_mask=84a match_auth_mask=0
+trial=2 WIFI SCAN_DIAG total=13 matched=0 accepted=0 channel_mask=84a match_auth_mask=0
+trial=3 WIFI SCAN_DIAG total=14 matched=0 accepted=0 channel_mask=84a match_auth_mask=0
+trial=1 WIFI SCAN_DIAG total=13 matched=1 accepted=1 channel_mask=842 match_auth_mask=8

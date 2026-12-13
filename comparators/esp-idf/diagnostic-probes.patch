@@ -1,0 +1,136 @@
+--- a/comparators/esp-idf/sdkconfig.defaults
++++ b/comparators/esp-idf/sdkconfig.defaults
+@@ -15,3 +15,7 @@
+ CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+ CONFIG_PARTITION_TABLE_SINGLE_APP=y
+ CONFIG_PARTITION_TABLE_OFFSET=0x8000
++CONFIG_FREERTOS_USE_TRACE_FACILITY=y
++CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y
++CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
++CONFIG_FREERTOS_RUN_TIME_STATS_USING_ESP_TIMER=y
+--- a/comparators/esp-idf/main/CMakeLists.txt
++++ b/comparators/esp-idf/main/CMakeLists.txt
+@@ -7,5 +7,5 @@
+ elseif(workload STREQUAL "i2c")
+     idf_component_register(SRCS "${workload}.c" PRIV_REQUIRES freertos driver)
+ else()
+-    idf_component_register(SRCS "${workload}.c" PRIV_REQUIRES freertos)
++    idf_component_register(SRCS "${workload}.c" diagnostics.c PRIV_REQUIRES freertos heap esp_timer)
+ endif()
+--- a/comparators/esp-idf/main/hello.c
++++ b/comparators/esp-idf/main/hello.c
+@@ -1,13 +1,17 @@
+ #include <stdio.h>
+
++#include "diagnostics.h"
++
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+
+ void app_main(void)
+ {
++    diagnostics_t diagnostics = {0};
+     TickType_t release = xTaskGetTickCount();
+     for (;;) {
+         puts("hello world");
++        diagnostics_after_line(&diagnostics);
+         vTaskDelayUntil(&release, pdMS_TO_TICKS(1000));
+     }
+ }
+--- a/comparators/esp-idf/main/periodic.c
++++ b/comparators/esp-idf/main/periodic.c
+@@ -1,6 +1,8 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+
++#include "diagnostics.h"
++
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+
+@@ -24,9 +26,13 @@
+     const struct periodic_output *output = argument;
+     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+     TickType_t release = ready_tick;
++    diagnostics_t diagnostics = {0};
+     for (;;) {
+         vTaskDelayUntil(&release, output->period);
+         puts(output->line);
++        if (output == &output_b) {
++            diagnostics_after_line(&diagnostics);
++        }
+     }
+ }
+
+--- /dev/null
++++ b/comparators/esp-idf/main/diagnostics.c
+@@ -0,0 +1,55 @@
++#include "diagnostics.h"
++
++#include <inttypes.h>
++#include <stdio.h>
++
++#include "esp_heap_caps.h"
++#include "esp_timer.h"
++#include "freertos/FreeRTOS.h"
++#include "freertos/task.h"
++
++void diagnostics_after_line(diagnostics_t *state)
++{
++    if (state->lines >= 13) {
++        return;
++    }
++    ++state->lines;
++    if (state->lines != 3 && state->lines != 13) {
++        return;
++    }
++    const uint32_t elapsed_now = (uint32_t)esp_timer_get_time();
++    const uint32_t idle_now = (uint32_t)ulTaskGetIdleRunTimeCounter();
++    if (state->lines == 3) {
++        state->elapsed_start = elapsed_now;
++        state->idle_start = idle_now;
++        return;
++    }
++
++    const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
++    const uint32_t rtc_caps = caps | MALLOC_CAP_RTCRAM;
++    const size_t total = heap_caps_get_total_size(caps) - heap_caps_get_total_size(rtc_caps);
++    const size_t free = heap_caps_get_free_size(caps) - heap_caps_get_free_size(rtc_caps);
++    const size_t any_largest = heap_caps_get_largest_free_block(caps);
++    const size_t rtc_largest = heap_caps_get_largest_free_block(rtc_caps);
++    printf("DIAG_HEAP main_total_bytes=%zu main_free_bytes=%zu main_used_bytes=%zu",
++           total, free, total - free);
++    if (any_largest > rtc_largest) {
++        printf(" main_largest_bytes=%zu\n", any_largest);
++    } else {
++        puts(" main_largest_bytes=unresolved");
++    }
++
++    // ESP Timer drives both counters. Unsigned differences allow counter rollover.
++    const uint32_t elapsed = elapsed_now - state->elapsed_start;
++    const uint32_t idle = idle_now - state->idle_start;
++    if (elapsed == 0 || idle > elapsed) {
++        printf("DIAG_SCHED invalid window_us=%" PRIu32 " idle_us=%" PRIu32 "\n",
++               elapsed, idle);
++        return;
++    }
++    const uint32_t non_idle = elapsed - idle;
++    const uint32_t thousandths = (uint32_t)(((uint64_t)non_idle * 100000 + elapsed / 2) / elapsed);
++    printf("DIAG_SCHED window_us=%" PRIu32 " idle_us=%" PRIu32
++           " non_idle_us=%" PRIu32 " non_idle_pct=%" PRIu32 ".%03" PRIu32 "\n",
++           elapsed, idle, non_idle, thousandths / 1000, thousandths % 1000);
++}
+--- /dev/null
++++ b/comparators/esp-idf/main/diagnostics.h
+@@ -0,0 +1,11 @@
++#pragma once
++
++#include <stdint.h>
++
++typedef struct {
++    unsigned lines;
++    uint32_t elapsed_start;
++    uint32_t idle_start;
++} diagnostics_t;
++
++void diagnostics_after_line(diagnostics_t *state);

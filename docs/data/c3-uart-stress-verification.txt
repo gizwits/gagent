@@ -1,0 +1,45 @@
+2026-12-05, ESP32-C3-DevKitC-02U, /dev/cu.usbserial-110, UART0 115200 8N1
+macOS 26.6.2, arm64, Rust 1.91.0. Native esptool v5.3.dev3, download baud 230400.
+ROM chip ID 5 confirmed by the coordination preflight.
+Chip type:          ESP32-C3 (QFN32) (revision v0.4)
+Manufacturer: 5e
+Device: 4016
+Detected flash size: 4MB
+
+Validated erase upper bounds and native write verification in order:
+  ESP-IDF concurrent-diag: 0x31000. Three segments verified.
+  Bare concurrent: 0x1000. One segment verified.
+  Kernel concurrent: 0x1000. One segment verified.
+  ESP-IDF concurrent: 0x31000. Three segments verified.
+  Original Flash restore: 0x40000. One write verified.
+Native 'Hash of data verified.' notices: 9
+b'DIAG_HEAP main_total_bytes=338144 main_free_bytes=330516 main_used_bytes=7628 uart_install_bytes=1536\r\n'
+
+Two backup reads and the pre-write read matched [0x0, 0x40000) byte for byte.
+The post-restore read matched all three original reads byte for byte.
+Original and restored SHA-256: 0463524209861e363f7642fd8fc3ceeec7c68083faf7c9df85dee5825bee83ed
+Before the first write and after restoration: b'hello world\r\n'
+The board script closed the port after post-restore UART verification.
+
+The 45 scored capture processes and 3 independent short board checks exited 0.
+The independent recalculation reconstructed each scored frame from the raw host read batches.
+Sample archive SHA-256: b5df0d317b1ce10e801d550af5f0595cc83a50482ac1b623b409ccd73ec06c85
+Pinned Rust sampler SHA-256: 7b57cba27c4873ff19436e4eb34c4966c22fa9b59f9f74bcb8ac9d7539950226
+
+Espressif QEMU 9.2.2 (esp_develop_9.2.2_20260417).
+bare, standalone CLI: 14 protocol checks and 200 echo replies, wrong=0 timeout=0.
+bare, concurrent CLI: 14 protocol checks and 200 echo replies, wrong=0 timeout=0.
+bare, 3 s at 25%: 228 exact CLI replies, zero missed A/B beats, post-load recovery passed.
+kernel, standalone CLI: 14 protocol checks and 200 echo replies, wrong=0 timeout=0.
+kernel, concurrent CLI: 14 protocol checks and 200 echo replies, wrong=0 timeout=0.
+kernel, 3 s at 25%: 228 exact CLI replies, zero missed A/B beats, post-load recovery passed.
+idf, standalone CLI: 14 protocol checks and 200 echo replies, wrong=0 timeout=0.
+idf, concurrent CLI: 14 protocol checks and 200 echo replies, wrong=0 timeout=0.
+idf, 3 s at 25%: 228 exact CLI replies, zero missed A/B beats, post-load recovery passed.
+
+Host C tests passed for parser, timer wrap, release skipping, periodic schedule, and I2C fixture.
+All 19 Rust tests passed. Stable Clippy passed with warnings treated as errors.
+Synthetic Unix UART injected fragmentation, merged replies, a bad payload, a dropped reply, a late reply and a duplicate.
+Observed 32 writes, 29 on time, 3 timed out (1 late and 2 missing), 1 wrong, 1 duplicate, 1 reordered, and 3 recovery replies.
+Independent periodic samples passed in QEMU on bare, kernel and ESP-IDF.
+Espressif esp-emu 1.3.0 confirmed 0x76 ACK and register 0xd0 = 0x60 on all three I2C images.

@@ -1,0 +1,84 @@
+2026-12-05 NimBLE GATT Server · 实板证据
+
+官方构建：docker.io/espressif/idf:v6.0.1 linux/arm64
+平台摘要 sha256:622e2c779f855334d1ec093eafc3b767e4a70fec2b7bfaa63863a80a782af7b7
+
+[C3 板卡]
+Chip type:          ESP32-C3 (QFN32) (revision v0.4)
+Detected flash size: 4MB
+
+[C3 自研内核]
+offset	bytes	sector_begin	sector_end_exclusive	file
+0x000000	276932	0	278528	gatt_server.bin
+files_bytes=276932 erase_sectors=68 erase_bytes=278528 highest_erase_end=0x44000
+74b1b5c6e8f0988c371fdd6f7baddbd54c8e5cd0f4255474e536bb4a647549e3  build/ble-ram-bench.OENuGzFp/esp32-c3-devkitc-02u/kernel/ble/gatt_server.bin
+BLE_RAM free_bytes=18352 largest_block=18336
+scan_result=ok name=GAgents-C3 service=180D rssi_dbm=-37
+samples=20 successes=20 timeouts=0
+Hash of data verified.
+
+[C3 ESP-IDF]
+offset	bytes	sector_begin	sector_end_exclusive	file
+0x000000	18592	0	20480	bootloader/bootloader.bin
+0x008000	3072	32768	36864	partition_table/partition-table.bin
+0x010000	310192	65536	376832	gagents_c3.bin
+files_bytes=331856 erase_sectors=82 erase_bytes=335872 highest_erase_end=0x5c000
+757a58de424f38d4f0ae793b2c8f3396c613a5b4470aef29706de6c7e3bc83a8  comparators/esp-idf/build/ble/bootloader/bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  comparators/esp-idf/build/ble/partition_table/partition-table.bin
+3761463effe8e23b8aee112768d1da49e7b77e14db80489166fecaf09c990db1  comparators/esp-idf/build/ble/gagents_c3.bin
+BLE_RAM free_bytes=245784 largest_block=114688
+BLE_RAM_PROBE heap_bytes=36
+scan_result=ok name=GAgents-C3 service=180D rssi_dbm=-37
+samples=20 successes=20 timeouts=0
+Hash of data verified.
+Hash of data verified.
+Hash of data verified.
+用户确认手机读取 180D/2A37，原始字节 00 48。
+BLE connected: conn=1
+BLE ATT read: conn=1 uuid=2A37 value=0048
+
+[C3 恢复]
+两轮测试结束后各回读首 0x90000 字节，与原双读备份逐字节一致。
+30f3ee92683876192c1700296400f6e084161f0774900317da20629e0cf66fa8  build/ble-benchmark-c3.n2SGY7em/original-a.bin
+hello world
+
+[C2 板卡]
+Chip type:          ESP8684H (revision v2.0)
+Detected flash size: 4MB
+
+[C2 自研内核]
+offset	bytes	sector_begin	sector_end_exclusive	file
+0x000000	208344	0	208896	gatt_server.bin
+files_bytes=208344 erase_sectors=51 erase_bytes=208896 highest_erase_end=0x33000
+68eba8662065ecb9b41344651e416352146bcb6fc9b3c15f2cf41fab44299e0d  build/ble-ram-bench.OENuGzFp/esp8684-devkitc-02/kernel/ble/4mib/gatt_server.bin
+BLE_RAM free_bytes=19920 largest_block=19904
+scan_result=ok name=GAgents-C2 service=180D rssi_dbm=-54
+samples=20 successes=20 timeouts=0
+Hash of data verified.
+
+[C2 ESP-IDF]
+offset	bytes	sector_begin	sector_end_exclusive	file
+0x000000	17056	0	20480	bootloader/bootloader.bin
+0x008000	3072	32768	36864	partition_table/partition-table.bin
+0x010000	214848	65536	282624	gagents_c2.bin
+files_bytes=234976 erase_sectors=59 erase_bytes=241664 highest_erase_end=0x45000
+168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09  comparators/esp-idf/build/esp32c2/ble/bootloader/bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  comparators/esp-idf/build/esp32c2/ble/partition_table/partition-table.bin
+7daaa4299bca88992c12455d4c4c655b0789b9d11c6446304647e87d9ca5e7de  comparators/esp-idf/build/esp32c2/ble/gagents_c2.bin
+BLE_RAM free_bytes=152652 largest_block=147456
+BLE_RAM_PROBE heap_bytes=36
+scan_result=ok name=GAgents-C2 service=180D rssi_dbm=-51
+samples=20 successes=20 timeouts=0
+Hash of data verified.
+Hash of data verified.
+Hash of data verified.
+用户确认手机读取 180D/2A37，原始字节 00 48。
+BLE connected: conn=1
+BLE ATT read: conn=1 uuid=2A37 value=0048
+
+[C2 恢复]
+回读首 0x60000 字节，与原双读备份逐字节一致。
+7e736c0d30315895f34a79bf7175e0a05f4d608a352ab6ddc31126651d318c1c  build/ble-benchmark-c2.Kl6ZGIjb/original-a.bin
+I (223) app_init: Project name:     gagents_c2
+ready
+串口已释放。

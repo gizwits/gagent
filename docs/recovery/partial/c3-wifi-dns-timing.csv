@@ -1,0 +1,4 @@
+implementation,variant,trial,status,failure_stage,rom,ssid_sent_us,mode_sent_us,password_sent_us,driver_ready_us,dns_ok_us,ram_us,channel,rssi_dbm,associated,lease,mask,resolver,answer,disconnect_reason,free_bytes,largest_block,heap_managed_bytes,rtc_free_bytes,rtc_managed_bytes,probe_heap_bytes
+gagents,normal,1,pass,,true,46265,52098,1449701,104403,10901761,,6,-44,true,172.20.10.4,255.255.255.240,172.20.10.1,172.66.147.243,,,,,,,
+gagents,normal,2,pass,,true,46641,52483,1450048,104652,10862147,,6,-42,true,172.20.10.4,255.255.255.240,172.20.10.1,172.66.147.243,,,,,,,
+gagents,normal,3,pass,,true,46242,52053,1448454,104318,10870950,,6,-47,true,172.20.10.4,255.255.255.240,172.20.10.1,172.66.147.243,,,,,,,

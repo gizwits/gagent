@@ -1,0 +1,53 @@
+C3 Wi-Fi Station first-connection stability
+Same ESP32-C3-DevKitC-02U v0.4 and 2.4 GHz WPA2-PSK/CCMP phone hotspot, 80 MHz CPU, 40 MHz DIO flash.
+All three timing images are default firmware without WPA/RAM profiling and use hardware-assisted PBKDF2 SHA-1 and fast ARP DHCP conflict checking.
+Order: old default, first reconnect default, then revised reconnect default after the observed 204-to-205 sequence.
+Both retry images were independently reproduced byte for byte.
+10 independent EN resets per image, 115200 UART with automated credential entry. All three batches are preserved.
+Driver reason 201 is the scan inside the connection attempt; the earlier app scan may still have succeeded.
+Reason 2 is the 802.11 authentication stage; 204 is the WPA2 four-way handshake, including an M1 or M3 wait.
+Reason codes identify observed stages and do not establish the RF cause or the exact missing peer frame.
+Reference: ESP-IDF v6.0.1 ESP32-C3 Station Scenarios, https://docs.espressif.com/projects/esp-idf/en/v6.0.1/esp32c3/api-guides/wifi-driver/station-scenarios.html
+
+Default images
+baseline: 442648 B, offset 0x0, erase [0x0,0x6d000), SHA-256 662397374b62c81ab4490e8477753be1723493afaabd1f25d5494404a74901cb
+reconnect-v1: 442904 B, offset 0x0, erase [0x0,0x6d000), SHA-256 5d1597ca09f16df1b3ef9f34df65f3d9816325579d8f2f5aca525385911f7368
+reconnect: 442904 B, offset 0x0, erase [0x0,0x6d000), SHA-256 4da41b7969a1e082510b42cecb65d68683a4e633f8d7d36ac7f07cc4a5b700e5
+Separate scan readiness probe: 438632 B, offset 0x0, erase [0x0,0x6c000), SHA-256 47c8fcdacebc8a78870286d3893174ca49dc60df1fb2abbd5c04b1d1ba56a8a1
+trial=1 WIFI SCAN_DIAG total=13 matched=1 accepted=1 channel_mask=84a match_auth_mask=8
+trial=1 WIFI SCAN_DIAG total=13 matched=1 accepted=1 channel_mask=842 match_auth_mask=8
+
+Connection retry behavior
+Only initial connection. Reasons 2/201/204 can begin retry recovery with the same selected BSSID and channel configuration.
+The first retry image stopped at subsequent generic reason 205 in a real reset. The revised image lets 205 continue only
+if recovery is already in progress following a known retryable reason. An initial 205 is still terminal.
+At most three reconnects after 200/400/800 ms; all attempts share the same 20-second deadline.
+Queue loss, station stop, connect API failure, unrelated reason, or elapsed deadline ends the attempt. DHCP begins after successful association.
+QEMU: 20 scripted cases exercised the actual wait/reconnect control flow, combinations and failure and budget boundaries.
+The fixture recovered 204 then 205 before association and checked that an initial 205 does not start recovery.
+The final board batch connected on the first attempt in all ten resets. The 204-to-205 recovery path was exercised in the fixture.
+CSV association_retry_reason_at_ms records reason@backoff_ms in attempt order. Empty sequence means no reconnects.
+
+Measured resets
+baseline: scan=10/10; first association=10/10; final association=10/10; final DNS=10/10
+  first-attempt DNS=10; retried boots=0; DNS after retry=0; retry reasons={}
+  failures (trial, stage, raw reason)=[]
+  EN-to-DNS n=10 min/median/max=3061.593/3079.856/3554.166 ms
+  no-retry EN-to-DNS n=10 min/median/max=3061.593/3079.856/3554.166 ms
+  retry EN-to-DNS no sample
+reconnect-v1: scan=10/10; first association=9/10; final association=9/10; final DNS=9/10
+  first-attempt DNS=9; retried boots=1; DNS after retry=0; retry reasons={204: 1}
+  failures (trial, stage, raw reason)=[('6', 'association', '205')]
+  EN-to-DNS n=9 min/median/max=3093.705/3121.506/3525.294 ms
+  no-retry EN-to-DNS n=9 min/median/max=3093.705/3121.506/3525.294 ms
+  retry EN-to-DNS no sample
+reconnect: scan=10/10; first association=10/10; final association=10/10; final DNS=10/10
+  first-attempt DNS=10; retried boots=0; DNS after retry=0; retry reasons={}
+  failures (trial, stage, raw reason)=[]
+  EN-to-DNS n=10 min/median/max=3074.579/3097.898/3819.259 ms
+  no-retry EN-to-DNS n=10 min/median/max=3074.579/3097.898/3819.259 ms
+  retry EN-to-DNS no sample
+
+Original flash restoration
+[0x0,0xa7000) backed up, then restored and read back at 115200 baud, byte identical SHA-256 83234360113a181fcfb3317044ff3d89d06e67c4e88d6a5e8b31013d29cbc8f4.
+Original application reset successfully and emitted four lines of hello world. Serial port released.

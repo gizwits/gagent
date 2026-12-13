@@ -1,0 +1,10 @@
+implementation,address_check,trial,status,failure_stage,rom,ssid_sent_us,mode_sent_us,password_sent_us,driver_ready_us,dns_ok_us,ram_us,channel,rssi_dbm,associated,lease,mask,resolver,answer,disconnect_reason,free_bytes,largest_block,heap_managed_bytes,rtc_free_bytes,rtc_managed_bytes,probe_heap_bytes,scan_found_us,associated_us,ip_ready_us,scan_us,wpa2_us,dhcp_us,dns_us,scan_to_password_us
+gagents,fast_arp,8,pass,,,,,,111466,4355539,,,,,,,,,,,,,,,,1453998,3282625,4323168,,,,,
+gagents,fast_arp,9,pass,,,,,,102878,4352335,,,,,,,,,,,,,,,,1449569,3280645,4336351,,,,,
+gagents,fast_arp,10,pass,,,,,,104578,4339585,,,,,,,,,,,,,,,,1448695,3283011,4319680,,,,,
+gagents,full_acd,8,pass,,,,,,103639,11436654,,,,,,,,,,,,,,,,1447335,3284442,11394243,,,,,
+gagents,full_acd,9,pass,,,,,,103798,10591375,,,,,,,,,,,,,,,,1448070,3369783,10576591,,,,,
+gagents,full_acd,10,pass,,,,,,103639,11761845,,,,,,,,,,,,,,,,1448040,4238842,11746082,,,,,
+idf,fast_arp,4,pass,,,,,,261637,3047568,,,,,,,,,,,,,,,,1602434,2010530,3032956,,,,,
+idf,fast_arp,5,pass,,,,,,260246,3050210,,,,,,,,,,,,,,,,1601146,1939386,3036594,,,,,
+idf,fast_arp,6,pass,,,,,,260566,2960091,,,,,,,,,,,,,,,,1601057,1924141,2943612,,,,,

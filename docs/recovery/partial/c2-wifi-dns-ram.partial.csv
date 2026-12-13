@@ -1,0 +1,3 @@
+implementation,batch,trial,status,failure_stage,rom,ssid_sent_us,mode_sent_us,password_sent_us,driver_ready_us,dns_ok_us,ram_us,channel,rssi_dbm,associated,lease,mask,resolver,answer,disconnect_reason,free_bytes,largest_block,heap_managed_bytes,rtc_free_bytes,rtc_managed_bytes,probe_heap_bytes,scan_found_us,associated_us,ip_ready_us,pbkdf2_us,eapol_us,pbkdf2_calls,pbkdf2_hw_calls,association_retries,association_retry_reason_at_ms
+gagents,ram,1,firmware_error,scan,true,36179,42594,,85841,,,,,false,,,,,,,,,,,,,,,,,,,0,
+gagents,ram,2,firmware_error,scan,true,36466,43508,,86204,,,,,false,,,,,,,,,,,,,,,,,,,0,

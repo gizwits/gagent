@@ -1,0 +1,197 @@
+ESP8684-DevKitC-02 (4 MiB), Wi-Fi Station evidence, 2026-12-06
+ESP8684H v2.0 ECO4, ROM ID 12, XTAL 26 MHz, 4 MiB from eFuse and JEDEC c8 40 16.
+Both candidates: CPU 120 MHz and 4 MiB DIO Flash at 30 MHz. UART 74880 8N1, download 115200.
+Mac network unchanged. User entered SSID locally with echo at their request and password without echo.
+The second credential transfer used a private Unix socket; the foreground test process retained them in RAM.
+User hotspot: visible 2.4 GHz WPA2-PSK/CCMP. Station acceptance requires DHCPv4 then a matching example.com
+A answer over UDP/53 from the first IPv4 DNS server in DHCP option 6. PHY full calibration and fast ARP in both.
+
+Build input evidence
+Baseline 9177500. Self builds use GCC esp-15.2.0_20251204, esptool v5.3.dev3 and ESP-IDF v6.0.1 source.
+Sources pinned to commit 8c19b156084a0753687347cca1f5355782893533, esp_wifi archive revision
+cd66d383a2634e2c7a1998a7d82c5ea41074c5af, esp_phy archive revision ac744ff2c5c39c63f8cdd503d4074905647fdbb6
+and lwIP revision fd432e4ee2cfb7f7f1c7eb7227e0173412e7b84e. Link uses libcore, libnet80211, libpp, libphy,
+GCC runtime and the fixed C2 ECO4 public ROM symbols. WPA2 and lwIP are compiled source subsets.
+Official independent image docker.io/espressif/idf:v6.0.1@sha256:622e2c779f855334d1ec093eafc3b767e4a70fec2b7bfaa63863a80a782af7b7.
+make -C kernel/wifi BOARD=esp8684-devkitc-02 FLASH_SIZE_MIB=4 station sha-kat
+make -C kernel/wifi BOARD=esp8684-devkitc-02 FLASH_SIZE_MIB=4 WIFI_DIAG=1
+comparators/esp-idf/idf.sh build --target esp32c2 wifi
+comparators/esp-idf/idf.sh build --target esp32c2 wifi-diag
+
+Initial candidate image sizes, sectors and hashes
+sha-kat 0x000000 132164 0x021000 65e4ab7afa0a113f8aeb1ca4474930c373d2691ccee6b37417a7046250349488 build/esp8684-devkitc-02/kernel/wifi/4mib/sha_kat.bin
+sha-kat erase_sectors=33
+custom 0x000000 371820 0x05b000 fdc85a75b104139b92fc394aa879c3eaebd26c0e1534009b4db150ae82221ca4 build/esp8684-devkitc-02/kernel/wifi/4mib/station.bin
+custom erase_sectors=91
+custom-diag 0x000000 371932 0x05b000 76faf14d6a3e699a14f772994e836b1db0ab496da8a03f4cbc347e2b701de9d2 build/esp8684-devkitc-02/kernel/wifi/4mib/diag/station.bin
+custom-diag erase_sectors=91
+wifi 0x000000 17056 0x005000 168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09 comparators/esp-idf/build/esp32c2/wifi/bootloader/bootloader.bin
+wifi 0x008000 3072 0x009000 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820 comparators/esp-idf/build/esp32c2/wifi/partition_table/partition-table.bin
+wifi 0x010000 500512 0x08b000 7101834654dc7df6b7100917efbb9dd991cf59fed3a461b9dc2cca9c8a70ee4a comparators/esp-idf/build/esp32c2/wifi/gagents_c2.bin
+wifi erase_sectors=129
+wifi-diag 0x000000 17056 0x005000 168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09 comparators/esp-idf/build/esp32c2/wifi-diag/bootloader/bootloader.bin
+wifi-diag 0x008000 3072 0x009000 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820 comparators/esp-idf/build/esp32c2/wifi-diag/partition_table/partition-table.bin
+wifi-diag 0x010000 500848 0x08b000 fe97a58af51994a19da41c30e89b4ae9c9da9c224e38e29287d0e1b370d25502 comparators/esp-idf/build/esp32c2/wifi-diag/gagents_c2.bin
+wifi-diag erase_sectors=129
+highest_erase_end=0x8b000
+custom ELF 1058164 B sha256=ed67fb7b96b0c49851ff7f37ba525101616fdfa387d76d5911883977eec0c598
+custom-diag ELF 1058644 B sha256=d15f0d1e196405898a2427d71ebf394650074890485087dc8f9204628a6ac367
+wifi ELF 6804640 B sha256=55e53e6e8a143bad0bcf8f634af9922ddb627719f32510ceebf41ebc7d19eab8
+wifi-diag ELF 6810052 B sha256=d5641b78b721c6c4d7ce984802dd374f0cb7a60b908b0cd06b050e13e71023de
+Pilot slowclk: address 0x0, bytes=371820, erase_end=0x5b000, sha256=8d56e2f3faca66701f0f62dd907b489d93111df1f7cc60c21afb99b52891b71e.
+Pilot track: address 0x0, bytes=371900, erase_end=0x5b000, sha256=29edc9fb2f9fbbffdfc3b09dbead707fb5a4eb059cfce54f08139489ca14e527.
+Pilot zerocal: address 0x0, bytes=371820, erase_end=0x5b000, sha256=f9016d40520ee7da77b33c4ece965428fd868218f14a7b87aad2374103e7643d.
+Pilot rf-trace: address 0x0, bytes=371820, erase_end=0x5b000, sha256=b7a6e5b3d26db40c18be5769499e55fb71514976902f9d9fcfe2051b161e9282.
+Pilot iram: address 0x0, bytes=371820, erase_end=0x5b000, sha256=cfeabad38b3a42cdae9d9a204d4bbfe139443e7ab6a484f1466deede1199db2c.
+Pilot tx60: address 0x0, bytes=371820, erase_end=0x5b000, sha256=c61c48509f49a775410b426507cfdbda35f13daa14bf00fe0d3ef13ee21a5932.
+Pilot tx20: address 0x0, bytes=371820, erase_end=0x5b000, sha256=54926c074aaa1582d5471f7ed99b6046b2818f21dc719efb6c5df2d3150d1712.
+Pilot life: address 0x0, bytes=371820, erase_end=0x5b000, sha256=4862f3d3644efec578fad158d64993ef1a09f55253c48f688ec52f284bb310ee.
+Pilot scantrace: address 0x0, bytes=371820, erase_end=0x5b000, sha256=a53b9bae41262dbe082a052d445899a75b5851b0b48a64de4ecb98536826e829.
+Pilot mactrace: address 0x0, bytes=371820, erase_end=0x5b000, sha256=a0321215401882c47345186c7615fc95ee5d218ec4a17ed63c2c0f2aa19ceece.
+Pilot software-sha: address 0x0, bytes=371804, erase_end=0x5b000, sha256=e4e0d0414e218eaba23fa79d417b346be67d924fcce47e6c708fa00066d48704.
+Initial self formal 371820 B / 91 sectors, diagnostics +112 B and same erase range.
+Official formal 500512 B app / 520640 B combined / 129 sectors, diagnostics +336 B and same erase range.
+Official bootloader at 0x0, partitions at 0x8000, factory app at 0x10000. Factory reservation 1 MiB.
+
+Regression and offline checks
+Independent byte-identical C3 Station: 4da41b7969a1e082510b42cecb65d68683a4e633f8d7d36ac7f07cc4a5b700e5
+Independent byte-identical C3 GATT: 74b1b5c6e8f0988c371fdd6f7baddbd54c8e5cd0f4255474e536bb4a647549e3
+Independent byte-identical C2 GATT: 68eba8662065ecb9b41344651e416352146bcb6fc9b3c15f2cf41fab44299e0d
+22 Rust host tests, C3 QEMU BLE boot and 20 finite reconnect cases passed.
+C3 QEMU and C2 hardware passed 10 SHA-1 and 3 PBKDF2 known-answer vectors. C2 used both software and direct PIO checks.
+C2 synthetic startup pilot reached DRIVER_READY in 88.541 ms and completed the scan.
+
+Development pilots
+custom-control: 0/2 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=2 min/median/max=84.234/85.070/85.906 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', '')]
+idf-control: 2/2 DNS passes, 2 first-attempt associations, 0 with retries
+  EN to driver ready: n=2 min/median/max=295.460/297.161/298.861 ms
+  EN to DNS: n=2 min/median/max=2993.083/3027.709/3062.336 ms
+  Failures (trial, status, stage, reason): []
+  WPA2 from serial password send: n=2 min/median/max=274.833/287.290/299.747 ms
+  DHCP after association: n=2 min/median/max=1047.144/1066.506/1085.869 ms
+  DNS after IPv4: n=2 min/median/max=13.757/43.059/72.360 ms
+  IPv4 resolver(s): ['172.20.10.1']
+  A answer(s): ['104.20.23.154']
+idf-reopen: 1/1 DNS passes, 1 first-attempt associations, 0 with retries
+  EN to driver ready: n=1 min/median/max=295.756/295.756/295.756 ms
+  EN to DNS: n=1 min/median/max=3356.212/3356.212/3356.212 ms
+  Failures (trial, status, stage, reason): []
+  WPA2 from serial password send: n=1 min/median/max=357.595/357.595/357.595 ms
+  DHCP after association: n=1 min/median/max=1301.112/1301.112/1301.112 ms
+  DNS after IPv4: n=1 min/median/max=68.162/68.162/68.162 ms
+  IPv4 resolver(s): ['172.20.10.1']
+  A answer(s): ['172.66.147.243']
+idf-visibility: 2/2 DNS passes, 2 first-attempt associations, 0 with retries
+  EN to driver ready: n=2 min/median/max=297.156/297.266/297.376 ms
+  EN to DNS: n=2 min/median/max=3032.667/3169.990/3307.313 ms
+  Failures (trial, status, stage, reason): []
+  WPA2 from serial password send: n=2 min/median/max=296.064/318.180/340.297 ms
+  DHCP after association: n=2 min/median/max=1039.131/1202.640/1366.150 ms
+  DNS after IPv4: n=2 min/median/max=14.204/18.117/22.030 ms
+  IPv4 resolver(s): ['172.20.10.1']
+  A answer(s): ['104.20.23.154']
+interrupted-initial: 0/4 DNS passes, 0 first-attempt associations, 4 with retries
+  EN to driver ready: n=4 min/median/max=83.523/84.322/84.826 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'association', '205'), ('2', 'firmware_error', 'association', '205'), ('3', 'firmware_error', 'association', '201'), ('4', 'firmware_error', 'association', '205')]
+iram-probe: 0/2 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=2 min/median/max=85.382/86.555/87.728 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', '')]
+life-probe: 0/2 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=0
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'timeout', '', ''), ('2', 'timeout', '', '')]
+mac-trace-probe: 2 instrumented pilots; raw counter words excluded from driver reason summaries.
+rf-after-idf: 2 instrumented pilots; raw counter words excluded from driver reason summaries.
+rf-trace: 0/1 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=1 min/median/max=88.436/88.436/88.436 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', '')]
+rf-trace-repeat: 0/3 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=3 min/median/max=85.544/86.337/91.008 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', ''), ('3', 'firmware_error', 'scan', '')]
+scantrace-probe: 2 instrumented pilots; raw counter words excluded from driver reason summaries.
+slowclk-probe: 0/2 DNS passes, 0 first-attempt associations, 2 with retries
+  EN to driver ready: n=2 min/median/max=85.498/86.109/86.719 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'association', '205'), ('2', 'firmware_error', 'association', '2')]
+software-sha-probe: 0/2 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=2 min/median/max=85.465/85.684/85.904 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', '')]
+synthetic-startup: 0/1 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=1 min/median/max=88.541/88.541/88.541 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', '')]
+track-probe: 0/2 DNS passes, 0 first-attempt associations, 2 with retries
+  EN to driver ready: n=2 min/median/max=86.355/86.550/86.745 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'association', '2'), ('2', 'firmware_error', 'association', '2')]
+tx20-probe: 0/2 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=2 min/median/max=86.303/86.357/86.411 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', '')]
+tx60-probe: 0/2 DNS passes, 0 first-attempt associations, 2 with retries
+  EN to driver ready: n=2 min/median/max=85.120/85.466/85.811 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'association', '2'), ('2', 'firmware_error', 'association', '2')]
+zerocal-probe: 0/2 DNS passes, 0 first-attempt associations, 1 with retries
+  EN to driver ready: n=2 min/median/max=84.675/85.194/85.712 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'association', '205')]
+MAC trace 1: original_reason=201, auth_requests=2, TX_success_calls=0, received_auth_counter=0, auth_timeout_calls=2, ACK_timeout_calls=0, software_MAC_equals_eFuse=1, slot0_matches=1, slot1_matches=0.
+RF trace 1: original_reason=2, auth_requests=2, TX_complete_calls=2, auth_timeout_calls=2, TX_done_seen=1, PBKDF2_seen=1.
+RF trace 2: original_reason=205, auth_requests=2, TX_complete_calls=0, auth_timeout_calls=2, TX_done_seen=1, PBKDF2_seen=1.
+Scan trace 1: completed scan, records=0, matching_ssid=0, matching_wpa2=0, matching_ccmp=0.
+Scan trace 2: completed scan, records=0, matching_ssid=0, matching_wpa2=0, matching_ccmp=0.
+The original auth-open wrapper missed same-object calls and its zero values cannot indicate missing RX.
+Software SHA pilots stopped during scan, so this test did not distinguish WPA2 backends during association.
+Next board reproduction requires the target hotspot to remain visible. Alternate a small IDF positive control
+with the same self image and observe authentication at the AP or with an independent 802.11 receiver.
+
+Formal measurements
+custom: 0/10 DNS passes, 0 first-attempt associations, 6 with retries
+  EN to driver ready: n=10 min/median/max=83.696/85.617/87.344 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'association', '2'), ('2', 'firmware_error', 'scan', ''), ('3', 'firmware_error', 'association', '201'), ('4', 'firmware_error', 'association', '2'), ('5', 'firmware_error', 'association', '2'), ('6', 'firmware_error', 'association', '205'), ('7', 'firmware_error', 'association', '201'), ('8', 'firmware_error', 'scan', ''), ('9', 'firmware_error', 'scan', ''), ('10', 'firmware_error', 'scan', '')]
+custom-diag: 0/3 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=3 min/median/max=85.841/86.204/86.394 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', ''), ('3', 'firmware_error', 'scan', '')]
+wifi: 0/10 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=10 min/median/max=295.929/296.919/300.031 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', ''), ('3', 'firmware_error', 'scan', ''), ('4', 'firmware_error', 'scan', ''), ('5', 'firmware_error', 'scan', ''), ('6', 'firmware_error', 'scan', ''), ('7', 'firmware_error', 'scan', ''), ('8', 'firmware_error', 'scan', ''), ('9', 'firmware_error', 'scan', ''), ('10', 'firmware_error', 'scan', '')]
+wifi-diag: 0/3 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=3 min/median/max=297.444/297.592/298.988 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', ''), ('3', 'firmware_error', 'scan', '')]
+wifi-retest: 0/10 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=10 min/median/max=295.073/296.974/299.799 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', ''), ('3', 'firmware_error', 'scan', ''), ('4', 'firmware_error', 'scan', ''), ('5', 'firmware_error', 'scan', ''), ('6', 'firmware_error', 'scan', ''), ('7', 'firmware_error', 'scan', ''), ('8', 'firmware_error', 'scan', ''), ('9', 'firmware_error', 'scan', ''), ('10', 'firmware_error', 'scan', '')]
+wifi-diag-retest: 0/3 DNS passes, 0 first-attempt associations, 0 with retries
+  EN to driver ready: n=3 min/median/max=297.027/297.635/298.005 ms
+  EN to DNS: n=0
+  Failures (trial, status, stage, reason): [('1', 'firmware_error', 'scan', ''), ('2', 'firmware_error', 'scan', ''), ('3', 'firmware_error', 'scan', '')]
+The self-built candidate did not pass WPA2/DHCP/DNS in the completed formal batch.
+The diagnostic batches yielded no valid post-DNS RAM samples.
+
+Main SRAM measurement: 262144 B physical total.
+wifi: 71400 B linked static SRAM.
+wifi-diag: 71400 B linked static SRAM.
+Self candidate reserves 177184 B within the 190320 B shared SRAM link window, including a 106496 B fixed heap.
+
+Flash recovery
+Original [0,0x8b000), 569344 B, backed up in two identical reads. SHA-256 d2e0f4f740ad7f5c10daa9d9bbf5ee23c97a4eaed04608f91731bb0e6d5c4324.
+Probe and benchmark windows each restored from the verified backup and checked by a byte-for-byte reread.
+The restored application reproduced the original project and ELF identification followed by ready.
+ESP-ROM:esp32c2-eco4-20240515
+Project name: gagents_c2
+ELF file SHA256: ba21bd596...
+ready

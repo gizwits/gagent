@@ -1,0 +1,69 @@
+C3 Wi-Fi Station DNS benchmark evidence
+ESP32-C3-DevKitC-02U, ESP32-C3 revision v0.4, JEDEC 5e:4016, 4 MiB.
+One 2.4 GHz WPA2-PSK/CCMP hotspot, same external antenna and board.
+Both images: CPU 80 MHz, DIO Flash 40 MHz, Wi-Fi power save disabled before scan.
+Both perform full RF calibration on EN reset and keep the calibration in RAM. GAgents calls
+  the vendor PHY function directly. ESP-IDF uses its stock PHY initialization with persistence disabled.
+GAgents sets up its XIP mapping via the ROM cache entry points. ESP-IDF retains its factory app
+  partition and second-stage bootloader cache and MMU setup. Timing includes the respective boot paths.
+DHCPv4 option 6 first IPv4 resolver; one example.com A query, matching UDP/53 A reply.
+ESP-IDF v6.0.1 commit 8c19b156084a0753687347cca1f5355782893533.
+Container linux/arm64 manifest sha256:622e2c779f855334d1ec093eafc3b767e4a70fec2b7bfaa63863a80a782af7b7.
+GAgents baseline commit 3601f3c, official comparator and diagnostic probes at working-tree state.
+
+Flash and ELF
+gagents/normal ELF 1112496 B sha256=4df8a27e8f19e1eff2bc222d4371f7bf6e8015300806a1054c13c81875d66123
+  station.bin 442712 B data=[0x0,0x6c158) erase=[0x0,0x6d000) sha256=1e418f415d9154e65cfdbd266f811e4a44d89b6513c90fe901292b4af641ab58
+  images=442712 B flash_sectors=109 sector_union=446464 B
+idf/normal ELF 7874096 B sha256=1167e49097424442a8a7ee3813ef0f6f3af2cb12f5ed5c25d6f41b43c3476ec1
+  bootloader.bin 18592 B data=[0x0,0x48a0) erase=[0x0,0x5000) sha256=757a58de424f38d4f0ae793b2c8f3396c613a5b4470aef29706de6c7e3bc83a8
+  partition-table.bin 3072 B data=[0x8000,0x8c00) erase=[0x8000,0x9000) sha256=7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+  gagents_c3.bin 598784 B data=[0x10000,0xa2300) erase=[0x10000,0xa3000) sha256=53c939e012672927d31f28f1d6721c7f900c208069804dbcbf43889b517c35c2
+  images=620448 B flash_sectors=153 sector_union=626688 B
+gagents/diag ELF 1112976 B sha256=58cb665c66914af4907dfc4ab16a9dd0ecc223ef3239c087121371daed3bb6b2
+  station.bin 442840 B data=[0x0,0x6c1d8) erase=[0x0,0x6d000) sha256=7347b268a8d468fa601d72d548c03459da6d761d73be0488548e5ae7b456c2ce
+  images=442840 B flash_sectors=109 sector_union=446464 B
+idf/diag ELF 7875256 B sha256=38b123a867ee3e5e75bc58a068726cdbfb91ae3a73dd7528c45c7ae159cc912d
+  bootloader.bin 18592 B data=[0x0,0x48a0) erase=[0x0,0x5000) sha256=757a58de424f38d4f0ae793b2c8f3396c613a5b4470aef29706de6c7e3bc83a8
+  partition-table.bin 3072 B data=[0x8000,0x8c00) erase=[0x8000,0x9000) sha256=7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+  gagents_c3.bin 599120 B data=[0x10000,0xa2450) erase=[0x10000,0xa3000) sha256=fc9d4ff0d5c05542ba155956478441c23b5ec3c01e131e196956408ee2bd8e6c
+  images=620784 B flash_sectors=153 sector_union=626688 B
+Every write file in all four batches passed esptool's post-write hash verification.
+GAgents normal independently rebuilt byte for byte against the previously accepted station image.
+IDF clean builds: independent bootloader and partition table files byte-identical; application payload
+  equal apart from the 32-byte ELF digest in the app descriptor, image checksum and final 32-byte image hash.
+  ELF section payload differences were confined to DWARF debug data.
+
+Timing
+Batch order: GAgents normal, ESP-IDF normal, GAgents diagnostic, ESP-IDF diagnostic.
+Same c3tool/serial stack, 115200 8N1, 100 ms EN pulse, monotonic host clock immediately before EN release ioctl.
+Each _us timestamp is relative to EN release request; a UART marker uses the host read carrying its first byte.
+The DNS total includes automatic UART credential writes and serial transport. Individual write-end times are in CSV.
+Each attempt ends at expected marker, reported failure or 65 s host deadline. Next reset after a 1 s pause.
+Min/median/max below use all attempts exhibiting the corresponding marker. Failure rows are retained.
+gagents full traces 10/10 | driver_ready_us n=10 min/median/max=(102483, 104527.5, 109057) | dns_ok_us n=10 min/median/max=(10157610, 10954095.5, 11302878)
+idf full traces 10/10 | driver_ready_us n=10 min/median/max=(259843, 261692.0, 270260) | dns_ok_us n=10 min/median/max=(2937898, 2959658.0, 3356983)
+
+Run-time RAM
+Main SRAM denominator 393216 B; probes sample approximately 1000 ms after DNS_OK while associated.
+Probes reuse existing main/application task and allocate no dynamic memory in the probe.
+GAgents normal linked reservation 205264 B with alias counted once; reservation unchanged in diagnostic.
+  Includes the 131072 B internal fixed heap, so occupied = 205264 B - radio_heap_free.
+ESP-IDF reports internal 8-bit free and managed bytes with RTC intersection recorded separately.
+  Static main SRAM normal 94110 B, diagnostic 94110 B; 60 B RTC SLOW separately in each.
+  Occupied estimate = 94110 B + (managed - RTC managed) - (free - RTC free).
+  Remaining outside static and managed capacity is reported separately.
+Diagnostic application image delta: GAgents +128 B, ESP-IDF +336 B; erase sector union unchanged.
+gagents diagnostic
+  trial 1 pass occupied=105904 immediate_free=99360 managed=131072 unassigned_link_window=115008 outside_link_window=72944 host_delta_us=1007804
+  trial 2 pass occupied=105904 immediate_free=99360 managed=131072 unassigned_link_window=115008 outside_link_window=72944 host_delta_us=1003158
+  trial 3 pass occupied=105904 immediate_free=99360 managed=131072 unassigned_link_window=115008 outside_link_window=72944 host_delta_us=1003116
+idf diagnostic
+  trial 1 pass occupied=157254 immediate_free=231496 managed=294640 outside_linked_static_or_managed=4466 host_delta_us=1000168
+  trial 2 pass occupied=157254 immediate_free=231496 managed=294640 outside_linked_static_or_managed=4466 host_delta_us=999994
+  trial 3 pass occupied=157254 immediate_free=231496 managed=294640 outside_linked_static_or_managed=4466 host_delta_us=999295
+
+Restoration
+[0x0,0xa7000) saved before flashing, compared byte for byte to prior verified readback.
+Rewritten then read again at 115200 baud, byte-for-byte match, SHA-256 83234360113a181fcfb3317044ff3d89d06e67c4e88d6a5e8b31013d29cbc8f4.
+Original application output four lines of hello world.

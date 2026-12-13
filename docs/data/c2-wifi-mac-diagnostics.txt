@@ -1,0 +1,256 @@
+ESP8684-DevKitC-02 C2 MAC probe initial validation and paired test, 2026-12-06
+
+Same 4 MiB ESP8684H v2.0 ECO4 board and 2.4 GHz WPA2-PSK/CCMP hotspot.
+ROM ID 12, 26 MHz XTAL, eFuse and JEDEC c8 40 16 confirmed 4 MiB.
+Application UART 74880 and download 115200, Mac Wi-Fi kept its existing connection.
+
+The first ESP-IDF control reached association and DNS on the first attempt.
+The IRQ and RX path worked for this sample. The probe observed 11 RX IRQs,
+6 TX-complete IRQs across the interval, and one target auth RX at DMA, PP
+and high MAC. The TX attribution gate observed no matched queue arm, completion,
+success, or ACK timeout. Generic TX IRQs provide no per-authentication ACK
+attribution. The run halted before the self-built image and final official control.
+
+Both original backups and the restored range contain the same 573440 bytes.
+Full range [0,0x8c000) SHA-256
+aa006bcadd4df5db8296439e0150dfe0fba316276207a197772a4221ca972d48
+The [0,0x8b000) prefix independently matched the earlier backup SHA-256
+d2e0f4f740ad7f5c10daa9d9bbf5ee23c97a4eaed04608f91731bb0e6d5c4324
+All official image segments and the restore write passed digest verification.
+The entire expanded range was then read back and compared byte for byte.
+Reset reproduced the original application UART markers below.
+
+ESP-ROM:esp32c2-eco4-20240515
+Project name: gagents_c2
+ELF file SHA256: ba21bd596...
+ready
+
+Official calibration sample
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-20
+WIFI ASSOCIATED
+WIFI ASSOC_PROBE result=1 attempts=1
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=157140 rx_us=161484 timeout_us=0
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=1 policy0=002 policy1=000
+WIFI MAC_PROBE attempt=1 arm=0 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=00
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=0
+WIFI MAC_PROBE attempt=1 irq_rx=11 irq_tx=6 irq_watchdog=0 mac_or=010040a0 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=6 auth=1 to_sta=1 from_ap=1 flags=1 pp_auth=1 pp_drop=0
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=00371f00 xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=00371f00 xtal=001a001a pll=2900e444
+WIFI DNS_OK resolver=172.20.10.1 port=53 name=example.com addr=104.20.23.154
+
+Original image and probe verification
+
+Official C2 REV200 ROM SHA-256 verified. Artifact is disassembly input only.
+ROM FIQ event hook +704; TX IRQ 0x80; RX IRQ mask 0x01004000; RX descriptor +500; PP +408.
+TX PMD +804, caller 0x4004d376; completion code 0 dispatches +808 (TX success), 5 dispatches +820 (ACK timeout).
+Vendor .LANCHOR85 -> wifi_log call 0x16a: not auth state, ignore
+Vendor .LANCHOR86 -> wifi_log call 0x474: recv auth: seq=%d, status=%d, algo=%d
+self-assoc 1088372 B ELF SHA-256 6502a88a60c0c635615ee91dbfa2606e6c4d1a28ec44488b56ea2bf44045ee2f
+self-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+self-assoc not auth state, ignore return=sta_recv_mgmt+0x172 format=0x3c0477b8 .flash_rodata file-backed; wrapper uses return PC
+self-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x47c format=0x3c0477d0 .flash_rodata file-backed; wrapper uses return PC
+station.elf verified TX enable, guarded ROM tables, all five IRAM hooks, and existing high-MAC probe
+idf-assoc 6843276 B ELF SHA-256 c07e31c077b84fa08d10cee7e10358e1f86388e3f602e2eaefd70d786cdaaf88
+idf-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+idf-assoc not auth state, ignore return=sta_recv_mgmt+0x166 format=0x3c074b8c .flash.rodata_noload SHT_NOBITS; wrapper uses return PC
+idf-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x450 format=0x3c074ba4 .flash.rodata_noload SHT_NOBITS; wrapper uses return PC
+gagents_c2.elf verified TX enable, guarded ROM tables, all five IRAM hooks, and existing high-MAC probe
+self-mac 0x000000 372588 B erase_end=0x05b000 SHA-256 b9ece1a6f78428125311428ce3db385bce559b08669913ce2cd32f99b894716a
+idf-mac 0x000000 17056 B erase_end=0x005000 SHA-256 168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09
+idf-mac 0x008000 3072 B erase_end=0x009000 SHA-256 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+idf-mac 0x010000 504176 B erase_end=0x08c000 SHA-256 985c396de3e7bd78dcd10eeab5ffe0803d7973eaec1d734d797d078226f4d5ea
+Exclusive backup/erase limit for this pair 0x8c000
+MAC probe fixture passed: queue/peer attribution, PMD status 0/5/other, IRQ bits, RX CSI/length and PP drop.
+
+Corrected probe and complete ESP-IDF / self-built / ESP-IDF run
+
+The corrected images tag the authentication EB at management output and
+classify TX using the length field populated there. The opening ESP-IDF boot
+completed open authentication but failed later with retry reasons 204 and 205.
+A later attempt in that boot recorded matched MAC ACK timeout code 5. The second
+opening ESP-IDF boot passed matched PMD, IRQ, RX, association and DNS, before the
+self-built image was written. The closing ESP-IDF boot also passed. Both positive
+controls recorded one mode-02 authentication queue arm, one MAC PMD code 0, and
+one target response at DMA, PP and high MAC.
+
+Self-built Station found the target on channel 6 at -17 dBm. Attempts 2 and 4
+each tagged and armed one authentication buffer in the same TX mode as the
+controls. Across four attempts there were zero ordinary TX-complete interrupts
+and zero PMD reads from that completion site. There were 36 independent MAC
+TX timeout IRQs, counted across all work in the sampling windows. ROM's dispatch
+at +756 is lmacProcessAllTxTimeout and posts event 22. Its task path reads TX
+queue-state type 1. The normal completion path reads type 2 followed by the PMD.
+These data do not establish per-frame ACK timeout or over-the-air emission.
+
+Self-built Station counted 97 RX IRQs and processed 95 DMA descriptors. It saw
+zero target authentication responses at DMA, PP and high MAC. At tagged queue
+arm all three implementations/samples had arm policy 000/000 and BSSID mask
+enable 1. At the end, both positive official runs retained a BSSID slot match
+and policy bit 1. The self-built run ended disconnected, with that BSSID slot
+and policy bit clear. Those readings were taken in different connection states.
+The auxiliary driver-done callback registered but did not fire for the tagged
+authentication frame in the official positive controls. The validated TX
+evidence uses the matched hardware PMD.
+
+The revised window independently double-read [0,0x8c000) and matched the full
+original digest. All candidate segments and the restore write passed digest
+checks. Both windows' original copies and restored readbacks were byte-identical
+across all 573440 bytes. Each reset reproduced gagents_c2 and ready.
+
+Full [0,0x8c000) SHA-256 aa006bcadd4df5db8296439e0150dfe0fba316276207a197772a4221ca972d48
+
+Revised image and probe verification
+
+Official C2 REV200 ROM SHA-256 verified. Artifact is disassembly input only.
+ROM FIQ event hook +704; TX IRQ 0x80; RX IRQ mask 0x01004000; RX descriptor +500; PP +408.
+TX PMD +804, caller 0x4004d376; completion code 0 dispatches +808 (TX success), 5 dispatches +820 (ACK timeout).
+Vendor .LANCHOR85 -> wifi_log call 0x16a: not auth state, ignore
+Vendor .LANCHOR86 -> wifi_log call 0x474: recv auth: seq=%d, status=%d, algo=%d
+self-assoc 1096864 B ELF SHA-256 1f856606fe0c7054749d3930dd0eee8afe051ed646d4283295f2424ae9daedfb
+self-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+self-assoc not auth state, ignore return=sta_recv_mgmt+0x172 format=0x3c0478b0 .flash_rodata file-backed; wrapper uses return PC
+self-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x47c format=0x3c0478c8 .flash_rodata file-backed; wrapper uses return PC
+station.elf verified TX enable, guarded ROM tables, all five IRAM hooks, and existing high-MAC probe
+idf-assoc 6848468 B ELF SHA-256 1cc305ae5268f3314f35317138df02b109d080f00bcbef356ee34750bbb45345
+idf-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+idf-assoc not auth state, ignore return=sta_recv_mgmt+0x166 format=0x3c074c7c .flash.rodata_noload SHT_NOBITS; wrapper uses return PC
+idf-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x450 format=0x3c074c94 .flash.rodata_noload SHT_NOBITS; wrapper uses return PC
+gagents_c2.elf verified TX enable, guarded ROM tables, all five IRAM hooks, and existing high-MAC probe
+self-mac 0x000000 372844 B erase_end=0x05c000 SHA-256 38e5855632bd35ae1ff304028f01bac36a0bc40cd948fa699e9fadd4cb853124
+idf-mac 0x000000 17056 B erase_end=0x005000 SHA-256 168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09
+idf-mac 0x008000 3072 B erase_end=0x009000 SHA-256 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+idf-mac 0x010000 505072 B erase_end=0x08c000 SHA-256 eeaff8d7f26cba5daa53e670b804b6d2a4029a486095dcddb889435783ee962a
+Exclusive backup/erase limit for this pair 0x8c000
+MAC probe fixture passed: queue/peer attribution, PMD status 0/5/other, IRQ bits, RX CSI/length and PP drop.
+
+1-idf-mac-1.txt
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-19
+WIFI RETRY stage=association reason=204 attempt=2 backoff_ms=200
+WIFI RETRY stage=association reason=205 attempt=3 backoff_ms=400
+WIFI FAIL stage=association cause=timeout
+WIFI ASSOC_PROBE result=0 attempts=3
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=160248 rx_us=164315 timeout_us=0
+WIFI ASSOC_PROBE attempt=2 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=2 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=3 tx=1 rx_handler=15 rx_decoded=1 rx_open_success=1 rx_wrong_state=14 auth_timeout=0
+WIFI ASSOC_PROBE attempt=3 tx_us=9934 rx_us=48628 timeout_us=0
+WIFI MAC_PROBE driver_registered=1
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=1 policy0=002 policy1=000
+WIFI MAC_PROBE attempt=1 arm=1 done=1 success=1 ack_timeout=0 other=0 pmd=0001 mode=02
+WIFI MAC_PROBE attempt=1 mgmt_out=1 tagged_queue=1 tagged_pmd=1 rejected=00
+WIFI MAC_PROBE attempt=1 arm_seen=38 arm_queues=01 pmd_seen=38 pmd_queues=01 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=1 irq_rx=147 irq_tx=38 irq_watchdog=0 mac_or=010070a0 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=142 auth=1 to_sta=1 from_ap=1 flags=1 pp_auth=1 pp_drop=0
+WIFI MAC_PROBE attempt=2 arm=0 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=00
+WIFI MAC_PROBE attempt=2 mgmt_out=0 tagged_queue=0 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=2 arm_seen=11 arm_queues=01 pmd_seen=11 pmd_queues=01 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=2 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=0
+WIFI MAC_PROBE attempt=2 irq_rx=58 irq_tx=11 irq_watchdog=0 mac_or=010040a0 phy_or=00000000
+WIFI MAC_PROBE attempt=2 desc=50 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI MAC_PROBE attempt=3 arm=32 done=32 success=0 ack_timeout=32 other=0 pmd=0020 mode=02
+WIFI MAC_PROBE attempt=3 mgmt_out=1 tagged_queue=32 tagged_pmd=32 rejected=00
+WIFI MAC_PROBE attempt=3 arm_seen=68 arm_queues=01 pmd_seen=68 pmd_queues=01 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=3 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=3 irq_rx=156 irq_tx=68 irq_watchdog=0 mac_or=010070a0 phy_or=00000000
+WIFI MAC_PROBE attempt=3 desc=137 auth=15 to_sta=15 from_ap=15 flags=1 pp_auth=15 pp_drop=0
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=00373c8a xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=00373c8a xtal=001a001a pll=2900e444
+
+1-idf-mac-2.txt
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-19
+WIFI ASSOCIATED
+WIFI ASSOC_PROBE result=1 attempts=1
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=160557 rx_us=165696 timeout_us=0
+WIFI MAC_PROBE driver_registered=1
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=1 policy0=002 policy1=000
+WIFI MAC_PROBE attempt=1 arm=1 done=1 success=1 ack_timeout=0 other=0 pmd=0001 mode=02
+WIFI MAC_PROBE attempt=1 mgmt_out=1 tagged_queue=1 tagged_pmd=1 rejected=00
+WIFI MAC_PROBE attempt=1 arm_seen=39 arm_queues=01 pmd_seen=39 pmd_queues=01 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=1 irq_rx=12 irq_tx=39 irq_watchdog=0 mac_or=010070a0 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=7 auth=1 to_sta=1 from_ap=1 flags=1 pp_auth=1 pp_drop=0
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=0037a08a xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=0037a08a xtal=001a001a pll=2900e444
+WIFI DNS_OK resolver=172.20.10.1 port=53 name=example.com addr=104.20.23.154
+
+2-self-mac-1.txt
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-17
+WIFI RETRY stage=association reason=201 attempt=2 backoff_ms=200
+WIFI RETRY stage=association reason=2 attempt=3 backoff_ms=400
+WIFI RETRY stage=association reason=205 attempt=4 backoff_ms=800
+WIFI FAIL stage=association reason=2
+WIFI ASSOC_PROBE result=0 attempts=4
+WIFI ASSOC_PROBE attempt=1 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=2 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=2 tx_us=420688 rx_us=0 timeout_us=1421361
+WIFI ASSOC_PROBE attempt=3 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=3 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=4 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=4 tx_us=9801 rx_us=0 timeout_us=1010529
+WIFI MAC_PROBE driver_registered=1
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=0 policy0=000 policy1=000
+WIFI MAC_PROBE attempt=1 arm=0 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=00
+WIFI MAC_PROBE attempt=1 mgmt_out=0 tagged_queue=0 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=1 arm_seen=8 arm_queues=01 pmd_seen=0 pmd_queues=00 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=0
+WIFI MAC_PROBE attempt=1 irq_rx=32 irq_tx=0 irq_watchdog=8 mac_or=01084020 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=32 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI MAC_PROBE attempt=2 arm=1 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=02
+WIFI MAC_PROBE attempt=2 mgmt_out=1 tagged_queue=1 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=2 arm_seen=15 arm_queues=01 pmd_seen=0 pmd_queues=00 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=2 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=2 irq_rx=20 irq_tx=0 irq_watchdog=16 mac_or=01084020 phy_or=00000000
+WIFI MAC_PROBE attempt=2 desc=20 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI MAC_PROBE attempt=3 arm=0 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=00
+WIFI MAC_PROBE attempt=3 mgmt_out=0 tagged_queue=0 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=3 arm_seen=11 arm_queues=01 pmd_seen=0 pmd_queues=00 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=3 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=0
+WIFI MAC_PROBE attempt=3 irq_rx=27 irq_tx=0 irq_watchdog=11 mac_or=01084020 phy_or=00000000
+WIFI MAC_PROBE attempt=3 desc=27 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI MAC_PROBE attempt=4 arm=1 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=02
+WIFI MAC_PROBE attempt=4 mgmt_out=1 tagged_queue=1 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=4 arm_seen=2 arm_queues=01 pmd_seen=0 pmd_queues=00 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=4 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=4 irq_rx=18 irq_tx=0 irq_watchdog=1 mac_or=01084020 phy_or=00000000
+WIFI MAC_PROBE attempt=4 desc=16 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+
+3-idf-mac-after-1.txt
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-20
+WIFI ASSOCIATED
+WIFI ASSOC_PROBE result=1 attempts=1
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=157108 rx_us=161219 timeout_us=0
+WIFI MAC_PROBE driver_registered=1
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=1 policy0=002 policy1=000
+WIFI MAC_PROBE attempt=1 arm=1 done=1 success=1 ack_timeout=0 other=0 pmd=0001 mode=02
+WIFI MAC_PROBE attempt=1 mgmt_out=1 tagged_queue=1 tagged_pmd=1 rejected=00
+WIFI MAC_PROBE attempt=1 arm_seen=6 arm_queues=01 pmd_seen=5 pmd_queues=01 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=1 irq_rx=14 irq_tx=5 irq_watchdog=0 mac_or=010040a0 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=9 auth=1 to_sta=1 from_ap=1 flags=1 pp_auth=1 pp_drop=0
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=0037709e xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=0037709e xtal=001a001a pll=2900e444
+WIFI DNS_OK resolver=172.20.10.1 port=53 name=example.com addr=104.20.23.154

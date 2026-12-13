@@ -1,0 +1,47 @@
+原提交或缩写	恢复后提交	分支	版本	原提交标题
+3e1c78a58a68f0010be79e0ee899aaa23ad9f050	3e1c78a58a68f0010be79e0ee899aaa23ad9f050	main	原提交	Record C3 firmware and phase one comparison baseline
+c94224af4b7e51b0e6ee9356609c72faf3e945c6	c94224af4b7e51b0e6ee9356609c72faf3e945c6	codex/c3-first-tick-measurement	原提交	Add C3 bare-metal dual-period workload and UART timing
+ee54cb49119589b6f8e8f7198a59460f36fe77f6	ee54cb49119589b6f8e8f7198a59460f36fe77f6	codex/c3-kernel-phase1-history	原提交	Implement phase-one ESP32-C3 cooperative kernel
+e64a891cea8591237532536c3b4152bfb38d48c2	e64a891cea8591237532536c3b4152bfb38d48c2	codex/c3-kernel-phase1-history	原提交	Record C3 dual-period kernel size delta
+1aef7b44eb2cd63ce6561b0bb6b079bdd6c3bad9	6eed9068e63f9ed5ef7fd405dcf54d463fbab3c6	codex/c3-esp-idf-comparator	重建	Add ESP-IDF C3 phase-one comparators
+a8a8f84fbdc7c4bfc0a93a50944dc1651ebefaa0	a8a8f84fbdc7c4bfc0a93a50944dc1651ebefaa0	main	原提交	Add C3 bare-metal dual-period workload and UART timing
+914335ad1a66a46d527c2fe5d0325a94ce573842	914335ad1a66a46d527c2fe5d0325a94ce573842	main	原提交	Integrate C3 cooperative kernel and board acceptance
+7f1ab5cf5d5973d26a8403dbc08fcf78abfb84df	7f1ab5cf5d5973d26a8403dbc08fcf78abfb84df	main	原提交	Record phase-one dual-period compiler cross-check
+eda20b6a0f088725445740c2857386ece44af8a3	b9b410957fef5b1dad94bb967be0433afa1333c8	codex/c3-esp-idf-comparator	重建	Verify ESP-IDF comparator preflight reproducibility and UART
+fbf00e50f1a2644b766372826717fe6c2429e82a	fbf00e50f1a2644b766372826717fe6c2429e82a	main	原提交	Verify ESP32-C3 I2C firmware in a Mac-hosted simulation
+d5b3d28	2bd90291078e7b1a142d45ce5fcf10016c43b6a5	main	重建	Add ESP-IDF C3 phase-one comparators
+2cc848d	13c9169152508cbdfa527517ec81677fcb3346cb	main	重建	Verify ESP-IDF comparator preflight reproducibility and UART
+ea43ba0	b12732d0766c426e7a718ae83c6799c32f5b654c	main	重建	Record the IDF I2C simulator preflight
+c1fef64	0f41596761d462e345985761eb35e0e686955be4	main	重建	Compare phase-one C3 image and RAM sizing
+ba3de61b9077d3dcc248e1e0fee5126e07075d41	36a3b276b6ca696010a4f7b486171a15dc86b7c8	codex/c3-esp-idf-comparator	重建	Record pinned ESP-IDF container verification
+306b81d	580472fb44ea3b6328b33f7dad303758168348c0	main	重建	Record pinned ESP-IDF container verification
+b94682156a1673e35adbac8f131948616b565d67	8447d4419d888643e5c82a10e60ed45be67489ac	main	重建	Record pinned ESP-IDF C3 board benchmarks
+b3971cd5f25d56969ba08aa36c3e9b76d8aff85d	03002990a514b0bfb03addd0b4e456a769f023e1	main	重建	Include official I2C build metrics in C3 comparison
+e4b246a125a1dd5b8b5ec2b93e7d02b393844d32	e4b246a125a1dd5b8b5ec2b93e7d02b393844d32	codex/c3-kernel-phase1-history	原提交	Document the phase-one Clang 13 retest baseline
+0ee1d12940d6392e35b1411c7ebf52f5957a635f	0ee1d12940d6392e35b1411c7ebf52f5957a635f	codex/c3-first-tick-measurement	原提交	Record first C3 periodic ticks on every reset
+cbb85a4e32a909a525ef2736208c1dc69fe66acb	449ae9478bc332f980b1b975a40a0a1a94c1aad0	main	重建	Document the phase-one Clang 13 retest baseline
+868b297c02bd3b8172c3146c018fd9f1cc67c02f	58a482e5a9c13a68fe1df142ebd4308aef7e12da	main	重建	Clarify rebuilds when switching kernel toolchains
+3e23160481213434c88a1c29e4632837f2c0cebc	da9ac5b16deacfb94baee5377c0d848bad27ca9d	main	重建	Close C3 phase one with Hello and dual-period acceptance
+4ee48800230963e4106bca1aadab751da9364d88	a6911e086f4b4994caca7d69b6cf34bd391e25db	main	重建	Document chip and board structure for C2 port
+e390b323ac033cc244de34b982469620cfbf573c	fd9afde56b164d8ed3fc0f87e3388f30b5a812b4	main	重建	Extract C3 board and SoC build configuration
+814c887cf2cea2e91cd3e069937a5d9444eca9e1	5daca68eb2e838f4724f74675b5f83a0c6e29511	main	重建	Boot and verify ESP8684 bare-metal Hello
+1fe6e7ebcf44f88d23d6d5f076efc6c3431db826	2952f85f90c9d75b87eea19fa779bf9e78c1858c	main	重建	Validate ESP8684 periodic and kernel workloads
+137d45921d12a0d94172eb77061bdb42257858bb	48022d1c38a3da5be71fd84eebf1a201fb8eca84	main	重建	Add pinned ESP-IDF C2 builds and board benchmarks
+a42c7fee379da666a7f63bf15fb24e320b0e0c44	1217655949182948fd925ea61107b5a1522e1a23	main	重建	Consolidate C3 and C2 benchmark documentation
+b4d3d280c2fc44cc82b441cab29215831a3b5f1d	5875b9cb45d29a762c9fd4de493b5f238624e476	main	重建	Add standalone UART CLI and C3 offline verification
+55ff735	e0e169bb3fa21bc614e494695290982cbc91a5cd	main	重建	Record C3 UART CLI board acceptance and Flash restoration
+f2ec847	2de0c49a79cca99d98eb81054ddd98af8b001f49	main	重建	Port standalone UART CLI to 4 MiB ESP32-C2
+7835288b62b122476d660de5cc87e7d825e63a0a	643fd0a569a5fe3ba718f699eb8f27dadd341121	main	重建	Handle IDF CLI uptime rollover and repeat C3 board acceptance
+7afbb7a416ef59efefd86ef1f2199accd3a952ed	5c4bea364a5038b038d7a123ebca0b2edd761c5a	main	重建	Record 4 MiB C2 UART CLI board acceptance
+34bb43d867ba0182c3dacb726909f9511009cd5f	b608d3601c67365706471d2f3c9513832b088da0	main	重建	Add concurrent UART stress workloads and record C3 board results
+916e740960c5e6295a42771e224595d2a7c589f5	42ee7ef80031d83474ee8d40f4ebf6f449cb7d72	main	重建	Record 4 MiB C2 concurrent UART board results
+ebbb0d6c0f57bbbdd2c6c69d54da603e24d77d9e	9e14d9c84c373dc97bea65a5db4ccc27b80226c2	main	重建	Port NimBLE GATT Server to the ESP32-C3 kernel
+5366280fb43dc3257872437b7c2150196ddab35c	4f825cf24caf4603bb28591818d5cec16680271b	main	重建	Summarize C3 and C2 concurrent UART acceptance
+72162afe6b53abd180ac0c8e8cd9a7c4a15be4a2	a248709e6a869e18eb47fc04fede62143947c6e1	main	重建	Port NimBLE GATT Server to the ESP32-C2 kernel
+637bf6ee13e1e57a048902b68cfc848de17a6f54	f88cdb35f73b17e088420f638565ff4dadb39031	main	重建	Benchmark NimBLE GATT on C3 and C2
+3601f3cc894caee8432fdf909662c2f66940f9ea	3e9daad786955f0965788d17558b4d949c09e380	main	重建	Add ESP32-C3 Wi-Fi Station and ESP-IDF comparator
+91775007db726b67fa22f4cd4c31d6570be90e23	e6672680e0b09980242e60cf37e2c76d4ec540d1	main	重建	Benchmark and harden ESP32-C3 Wi-Fi Station
+4a4150a63854550146db2d02b0528e472acd5eab	4bc7c09a4886370173920d4e86cf0c80a5d659f3	main	重建	Port Wi-Fi Station to ESP32-C2 and validate on hardware
+8926c680297eb02d3e20ef97697ce2ef5923efbe	1e3572021a5857afc102e93dcb21b86945bc7283	main	重建	Add C3 Wi-Fi SoftAP and validate with an iPhone
+dab0703c149c7d913b86a3a021715e2c782fe676	4a71954f4d33411425f7498d79def26f1dbad108	main	重建	Port Wi-Fi SoftAP to ESP32-C2 and validate with an iPhone
+62158fa91829388a7a5d52a612bf087e0071b732	4e8b67c1828f3f1004bdf98bfc2d1cc366b50134	main	重建	Benchmark ESP32-C2 and ESP32-C3 Wi-Fi SoftAP

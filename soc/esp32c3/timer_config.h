@@ -1,0 +1,9 @@
+#ifndef GAGENTS_SOC_TIMER_CONFIG_H
+#define GAGENTS_SOC_TIMER_CONFIG_H
+
+enum {
+    SOC_TIMER_BITS = 52,
+    SOC_TIMER_HZ = 16000000,
+};
+
+#endif

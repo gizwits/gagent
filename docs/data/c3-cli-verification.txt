@@ -1,0 +1,9 @@
+2026-12-04, ESP32-C3-DevKitC-02U, /dev/cu.usbserial-110, 115200 8N1
+Bare and kernel Flash MD5 verified. Native esptool 5.3.dev3 verified all three segments of each ESP-IDF image.
+bare: 234 rows, including 20 EN resets, 14 protocol cases, 200 echo replies, zero wrong, zero timeouts
+kernel: 234 rows, including 20 EN resets, 14 protocol cases, 200 echo replies, zero wrong, zero timeouts
+idf (FreeRTOS tick rollover fix, new board capture): 234 rows, including 20 EN resets, 14 protocol cases, 200 echo replies, zero wrong, zero timeouts
+Original first 262144 B, verified by two backup reads and a pre-write read: SHA-256 0463524209861e363f7642fd8fc3ceeec7c68083faf7c9df85dee5825bee83ed
+After both board sessions, the restored first 262144 B matched the backup byte for byte. UART: 3 lines of hello world.
+DIAG_HEAP main_total_bytes=342464 main_free_bytes=334836 main_used_bytes=7628 uart_install_bytes=1536
+Physical make console: OK board=esp32-c3-devkitc-02u soc=esp32c3 baud=115200

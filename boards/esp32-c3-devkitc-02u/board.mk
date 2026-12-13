@@ -1,0 +1,7 @@
+SOC := esp32c3
+override FLASH_SIZE_MIB := 4
+override FLASH_MODE := dio
+override FLASH_FREQ_MHZ := 40
+CONSOLE_BAUD := 115200
+DOWNLOAD_BAUD := 115200
+RESET_MODE := classic

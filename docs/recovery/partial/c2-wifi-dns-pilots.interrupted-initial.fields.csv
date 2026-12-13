@@ -1,0 +1,5 @@
+implementation,batch,trial,status,failure_stage,driver_ready_us,dns_ok_us,channel,rssi_dbm,associated,disconnect_reason,association_retry_reason_at_ms
+gagents,interrupted-initial,1,firmware_error,association,83887,,6,-39,false,205,2@200|205@400|2@800
+gagents,interrupted-initial,2,firmware_error,association,84826,,6,-51,false,205,2@200|201@400|2@800
+gagents,interrupted-initial,3,firmware_error,association,84757,,6,-31,false,201,2@200|201@400|201@800
+gagents,interrupted-initial,4,firmware_error,association,83523,,6,-26,false,205,2@200|205@400|2@800

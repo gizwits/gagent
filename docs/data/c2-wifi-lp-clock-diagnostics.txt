@@ -1,0 +1,180 @@
+ESP8684-DevKitC-02 C2 low-power clock A/B/A diagnostic, 2026-12-06
+
+Same ESP8684H v2.0 ECO4, ROM ID 12, 26 MHz crystal and 4 MiB eFuse/JEDEC c8 40 16.
+Same 2.4 GHz WPA2-PSK/CCMP hotspot. The Mac used USB serial without switching Wi-Fi.
+Both self-built variants were CPU 120 MHz, DIO Flash 30 MHz, UART 74880, download 115200.
+
+The first A/B/A used the previous association probes. All three reached DRIVER_READY
+and returned no_matching_ap, so those samples provide no authentication comparison.
+
+The second A/B/A used the same added readback code in both images. It only reads
+registers after a failed scan or at the end of association and logs five values.
+All three scans matched the same target on channel 6 at -43, -45 and -43 dBm.
+Every image recorded two driver authentication TX submissions and two timeouts.
+All six submissions had zero high-MAC auth RX entries, decoded responses and success
+tuples. None completed association. TX here is request submission to the vendor driver.
+These probes leave over-the-air TX, peer ACK and lower receive filtering unresolved.
+
+Both versions read RTC_CNTL_CLK_CONF=0x11583218, whose RTC slow analog mux bits 31:30
+are 0 (internal RC). The change was the Wi-Fi low-power input, integer divisor and
+RTC STORE1/STORE4 contents. A and repeat A read LP clock source 0x02001001 (8 MHz),
+integer divisor 0xff and both store registers zero. B read Wi-Fi low-power source
+0x01001001 (RTC slow), integer divisor zero and STORE4 0x001a001a (26 MHz).
+The measured STORE1 period was present both before and after association.
+The callback's register read and Q19-to-Q12 shift were verified in the linked ELF.
+Runtime traces did not sample callback invocation or lower-layer clock consumption.
+B STORE1 Q19 was 0x0037299e, equal to 6.895321 us per cycle (145026 Hz). A read at the callback would yield 0x6e53 in Q12.
+
+Authentication timeout intervals from request submission, in microseconds
+1-self-control-1 1000669 1000661
+2-self-lp-clock-1 1000665 1000657
+3-self-control-after-1 1000669 1000646
+
+Flash evidence
+
+The original 569344-byte [0,0x8b000) range was read twice at the beginning.
+On each pass all three writes had a verified image digest. Before the second pass,
+esptool verify-flash confirmed the running board still held the verified original.
+The complete restored range was read back after each pass. Both readbacks were
+byte-for-byte equal to both original copies. Reset reproduced the original UART.
+Original A, original B and both restored readbacks SHA-256 d2e0f4f740ad7f5c10daa9d9bbf5ee23c97a4eaed04608f91731bb0e6d5c4324
+
+Original and restored UART
+
+ESP-ROM:esp32c2-eco4-20240515
+Project name: gagents_c2
+ELF file SHA256: ba21bd596...
+ready
+
+Original paired image verification
+
+71 A/B objects checked; changed loadable sections: {'os.o': ['.text.slow_clock'], 'radio_c2.o': ['.rodata.wifi_radio_init.str1.4', '.text.wait_rtc_calibration', '.text.wifi_low_power_clock_cal', '.text.wifi_radio_init']}
+default-c2 byte-identical SHA-256 fdc85a75b104139b92fc394aa879c3eaebd26c0e1534009b4db150ae82221ca4
+default-c3 byte-identical SHA-256 4da41b7969a1e082510b42cecb65d68683a4e633f8d7d36ac7f07cc4a5b700e5
+assoc-control byte-identical SHA-256 949a7824186c322a650a03a29ba6d6a25ec92e7e1d0cc48d607825e31017e38c
+Vendor .LANCHOR85 -> wifi_log call 0x16a: not auth state, ignore
+Vendor .LANCHOR86 -> wifi_log call 0x474: recv auth: seq=%d, status=%d, algo=%d
+self-assoc 1066488 B ELF SHA-256 35a8532efaf17ca97e1d6bdb8c975adbc002f7e9790ab0488f524f51af687e5b
+self-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+self-assoc not auth state, ignore return=sta_recv_mgmt+0x172 format=0x3c0475f8 .flash_rodata file-backed; wrapper uses return PC
+self-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x47c format=0x3c047610 .flash_rodata file-backed; wrapper uses return PC
+self-assoc 1074384 B ELF SHA-256 aeff448f84a056a76f9d36d6eeaa751974305987f432c1e761703dec079f995c
+self-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+self-assoc not auth state, ignore return=sta_recv_mgmt+0x172 format=0x3c047610 .flash_rodata file-backed; wrapper uses return PC
+self-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x47c format=0x3c047628 .flash_rodata file-backed; wrapper uses return PC
+self-control ELF 1066488 B SHA-256 35a8532efaf17ca97e1d6bdb8c975adbc002f7e9790ab0488f524f51af687e5b
+self-control @ 0x0 372140 B SHA-256 949a7824186c322a650a03a29ba6d6a25ec92e7e1d0cc48d607825e31017e38c erase_end=0x5b000
+self-control fixed archives libcore.a, libgcc.a, libnet80211.a, libphy.a, libpp.a
+self-lp-clock ELF 1074384 B SHA-256 aeff448f84a056a76f9d36d6eeaa751974305987f432c1e761703dec079f995c
+self-lp-clock @ 0x0 372172 B SHA-256 896ee7b98dae6b95cc6ddfb6e30e3e74d53f01f5425f7a59e776bf196f6060c8 erase_end=0x5b000
+self-lp-clock fixed archives libcore.a, libgcc.a, libnet80211.a, libphy.a, libpp.a
+standard-lp-clock ELF 1061952 B SHA-256 44c0f49e52a53b8af617d68a600d0b81cb191b1da767dd3633010eefb951ca8c
+standard-lp-clock @ 0x0 371836 B SHA-256 84fbad53be6eb99fd6eb94b0a1993ac745009fd54a652a707e6bb307c332f64d erase_end=0x5b000
+standard-lp-clock fixed archives libcore.a, libgcc.a, libnet80211.a, libphy.a, libpp.a
+A/B flash-only erase end 0x5b000. Board restore range remains [0,0x8b000).
+RTC clock fixture passed: measured Q19 and Q12, source selection, ROM flag, prior calibration, timeout and zero count.
+C2 BLE byte-identical SHA-256 68eba8662065ecb9b41344651e416352146bcb6fc9b3c15f2cf41fab44299e0d
+C3 BLE byte-identical SHA-256 74b1b5c6e8f0988c371fdd6f7baddbd54c8e5cd0f4255474e536bb4a647549e3
+
+Readback image verification
+
+Vendor .LANCHOR85 -> wifi_log call 0x16a: not auth state, ignore
+Vendor .LANCHOR86 -> wifi_log call 0x474: recv auth: seq=%d, status=%d, algo=%d
+self-assoc 1067408 B ELF SHA-256 c5c9883e202d1e4569c62324206f803f9e5df71a78439ac137ad53ccf4ef3f3f
+self-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+self-assoc not auth state, ignore return=sta_recv_mgmt+0x172 format=0x3c047648 .flash_rodata file-backed; wrapper uses return PC
+self-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x47c format=0x3c047660 .flash_rodata file-backed; wrapper uses return PC
+self-control 372220 B SHA-256 11fc878bcd6d7a4032c1d88b0afed6780ce2abf9a5da32068764ad7fef79a3f0, erase_end=0x5b000
+self-assoc 1075296 B ELF SHA-256 f98b83d25e7fde568898c0ffd75232aa0e876ebda8263eaea025a42abf7c6ab6
+self-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+self-assoc not auth state, ignore return=sta_recv_mgmt+0x172 format=0x3c047660 .flash_rodata file-backed; wrapper uses return PC
+self-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x47c format=0x3c047678 .flash_rodata file-backed; wrapper uses return PC
+self-lp-clock 372252 B SHA-256 4780beaa6c2a84ac79e1540ed761218de41ae1c7f988da171dec04da14221f41, erase_end=0x5b000
+
+First pass
+
+1-self-control
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI FAIL stage=scan cause=no_matching_ap
+
+2-self-lp-clock
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI FAIL stage=scan cause=no_matching_ap
+
+3-self-control-after
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI FAIL stage=scan cause=no_matching_ap
+
+Second pass
+
+1-self-control-1
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-43
+WIFI RETRY stage=association reason=2 attempt=2 backoff_ms=200
+WIFI RETRY stage=association reason=201 attempt=3 backoff_ms=400
+WIFI RETRY stage=association reason=201 attempt=4 backoff_ms=800
+WIFI FAIL stage=association reason=2
+WIFI ASSOC_PROBE result=0 attempts=4
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=1 tx_us=397126 rx_us=0 timeout_us=1397795
+WIFI ASSOC_PROBE attempt=2 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=2 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=3 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=3 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=4 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=4 tx_us=11102 rx_us=0 timeout_us=1011763
+WIFI CLOCK_PROBE rtc_clk=11583218 lp_div=000000ff lp_src=02001001 slow_cal=00000000 xtal=00000000
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+
+2-self-lp-clock-1
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-45
+WIFI RETRY stage=association reason=2 attempt=2 backoff_ms=200
+WIFI RETRY stage=association reason=201 attempt=3 backoff_ms=400
+WIFI RETRY stage=association reason=2 attempt=4 backoff_ms=800
+WIFI FAIL stage=association reason=205
+WIFI ASSOC_PROBE result=0 attempts=4
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=1 tx_us=412374 rx_us=0 timeout_us=1413039
+WIFI ASSOC_PROBE attempt=2 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=2 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=3 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=3 tx_us=87071 rx_us=0 timeout_us=1087728
+WIFI ASSOC_PROBE attempt=4 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=4 tx_us=0 rx_us=0 timeout_us=0
+WIFI CLOCK_PROBE rtc_clk=11583218 lp_div=00000000 lp_src=01001001 slow_cal=0037299e xtal=001a001a
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=0037299e xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=0037299e xtal=001a001a pll=2900e444
+
+3-self-control-after-1
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-43
+WIFI RETRY stage=association reason=2 attempt=2 backoff_ms=200
+WIFI RETRY stage=association reason=205 attempt=3 backoff_ms=400
+WIFI RETRY stage=association reason=2 attempt=4 backoff_ms=800
+WIFI FAIL stage=association reason=201
+WIFI ASSOC_PROBE result=0 attempts=4
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=1 tx_us=402276 rx_us=0 timeout_us=1402945
+WIFI ASSOC_PROBE attempt=2 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=2 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=3 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=3 tx_us=88027 rx_us=0 timeout_us=1088673
+WIFI ASSOC_PROBE attempt=4 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=4 tx_us=0 rx_us=0 timeout_us=0
+WIFI CLOCK_PROBE rtc_clk=11583218 lp_div=000000ff lp_src=02001001 slow_cal=00000000 xtal=00000000
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444

@@ -1,0 +1,33 @@
+# Partial recovery from the 2026-12-04 pinned-container QEMU run.
+# Only the first ten matching application lines per profile were captured.
+# Boot logs and later ticks were not present in the chat record.
+# Original complete Git blob: 852c5f55dbc569c652ec8d9f4038f122ec591405
+# QEMU emulator version 9.2.2 (esp_develop_9.2.2_20250817)
+
+[hello]
+hello world
+hello world
+hello world
+hello world
+hello world
+hello world
+
+[periodic]
+ready
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+
+[i2c]
+I2C addr 0x48: timeout
+I2C addr 0x48: timeout
+I2C addr 0x48: timeout
+I2C addr 0x48: timeout
+I2C addr 0x48: timeout
+I2C addr 0x48: timeout

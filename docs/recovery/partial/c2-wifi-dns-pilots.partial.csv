@@ -1,0 +1,11 @@
+implementation,batch,trial,status,failure_stage,rom,ssid_sent_us,mode_sent_us,password_sent_us,driver_ready_us,dns_ok_us,ram_us,channel,rssi_dbm,associated,lease,mask,resolver,answer,disconnect_reason,free_bytes,largest_block,heap_managed_bytes,rtc_free_bytes,rtc_managed_bytes,probe_heap_bytes,scan_found_us,associated_us,ip_ready_us,pbkdf2_us,eapol_us,pbkdf2_calls,pbkdf2_hw_calls,association_retries,association_retry_reason_at_ms
+gagents,life-probe,1,timeout,,true,36127,42570,,,,,,,false,,,,,,,,,,,,,,,,,,,0,
+gagents,life-probe,2,timeout,,true,36170,42711,,,,,,,false,,,,,,,,,,,,,,,,,,,0,
+gagents,track-probe,1,firmware_error,association,true,35822,42773,1420082,86355,,,6,-63,false,,,,,2,,,,,,,1420044,,,,,,,3,2@200|205@400|201@800
+gagents,track-probe,2,firmware_error,association,true,36357,42420,1420373,86745,,,6,-54,false,,,,,2,,,,,,,1420339,,,,,,,3,201@200|2@400|201@800
+gagents,tx20-probe,1,firmware_error,scan,true,37182,43652,,86411,,,,,false,,,,,,,,,,,,,,,,,,,0,
+gagents,tx20-probe,2,firmware_error,scan,true,35987,42545,,86303,,,,,false,,,,,,,,,,,,,,,,,,,0,
+gagents,tx60-probe,1,firmware_error,association,true,35881,42471,1417647,85120,,,6,-47,false,,,,,2,,,,,,,1417561,,,,,,,3,2@200|205@400|201@800
+gagents,tx60-probe,2,firmware_error,association,true,36052,42631,1418320,85811,,,6,-40,false,,,,,2,,,,,,,1418257,,,,,,,3,2@200|205@400|201@800
+gagents,zerocal-probe,1,firmware_error,scan,true,35850,42505,,85712,,,,,false,,,,,,,,,,,,,,,,,,,0,
+gagents,zerocal-probe,2,firmware_error,association,true,35649,42493,1417779,84675,,,6,-64,false,,,,,205,,,,,,,1417413,,,,,,,3,2@200|205@400|2@800

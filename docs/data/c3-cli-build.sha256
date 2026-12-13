@@ -1,0 +1,8 @@
+e687e2d2335bd14b1dc066784df205900a043161deae74cf350a13e3b77fa786  build/esp32-c3-devkitc-02u/bare/cli/cli.bin
+d070ddc762ae45c6cab31b5fbd4d5ee0d73fe03890380e3572f04f42f1e05da7  build/esp32-c3-devkitc-02u/kernel/cli/cli.bin
+106b9b5c2a8f2d32f1b63b0826503d69f0ea7d3c34966c992a67ec3608078254  comparators/esp-idf/build/cli/bootloader/bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  comparators/esp-idf/build/cli/partition_table/partition-table.bin
+c4ee76a58d99fb80d8e4c6ec6c3c5590bb7971f957a19f1a00762cadfd978df2  comparators/esp-idf/build/cli/gagents_c3.bin
+106b9b5c2a8f2d32f1b63b0826503d69f0ea7d3c34966c992a67ec3608078254  comparators/esp-idf/build/cli-diag/bootloader/bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  comparators/esp-idf/build/cli-diag/partition_table/partition-table.bin
+ec9bae742a5f25dc0c70341bc296b67d9d0f642cf6caa9da49da1a45ed5f71a6  comparators/esp-idf/build/cli-diag/gagents_c3.bin

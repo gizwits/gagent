@@ -1,0 +1,142 @@
+2026-12-04 ESP8684-DevKitC-02, 4 MiB, /dev/cu.usbserial-110
+
+[裸机 Hello，唯一候选串口自动选择]
+Entering esp32c2 download mode on /dev/cu.usbserial-110 via DTR/RTS
+esp32c2 ROM and 4 MiB embedded flash verified.
+Writing 336 bytes at flash offset 0x0 (erasing 4096 bytes)
+Flash MD5 verified.
+Reset to run the firmware.
+Monitoring /dev/cu.usbserial-110 at 74880 8N1. Ctrl-C to exit.
+ESP-ROM:esp32c2-eco4-20240515
+Build:May 15 2024
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40380400,len:0x100
+entry 0x40380400
+hello world
+hello world
+hello world
+hello world
+hello world
+hello world
+hello world
+hello world
+hello world
+hello world
+
+[裸机双周期]
+Entering esp32c2 download mode on /dev/cu.usbserial-110 via DTR/RTS
+esp32c2 ROM and 4 MiB embedded flash verified.
+Writing 512 bytes at flash offset 0x0 (erasing 4096 bytes)
+Flash MD5 verified.
+Reset to run the firmware.
+Monitoring /dev/cu.usbserial-110 at 74880 8N1. Ctrl-C to exit.
+ESP-ROM:esp32c2-eco4-20240515
+Build:May 15 2024
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40380400,len:0x1b4
+entry 0x40380400
+ready
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+
+[内核 Hello]
+Entering esp32c2 download mode on /dev/cu.usbserial-110 via DTR/RTS
+esp32c2 ROM and 4 MiB embedded flash verified.
+Writing 976 bytes at flash offset 0x0 (erasing 4096 bytes)
+Flash MD5 verified.
+Reset to run the firmware.
+Monitoring /dev/cu.usbserial-110 at 74880 8N1. Ctrl-C to exit.
+ESP-ROM:esp32c2-eco4-20240515
+Build:May 15 2024
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40380400,len:0x384
+entry 0x40380400
+hello world
+hello world
+hello world
+hello world
+hello world
+hello world
+
+[内核双周期]
+Entering esp32c2 download mode on /dev/cu.usbserial-110 via DTR/RTS
+esp32c2 ROM and 4 MiB embedded flash verified.
+Writing 1136 bytes at flash offset 0x0 (erasing 4096 bytes)
+Flash MD5 verified.
+Reset to run the firmware.
+Monitoring /dev/cu.usbserial-110 at 74880 8N1. Ctrl-C to exit.
+ESP-ROM:esp32c2-eco4-20240515
+Build:May 15 2024
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:2
+load:0x40380400,len:0x424
+entry 0x40380400
+ready
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A
+tick A
+tick B
+tick A
+tick A
+tick A

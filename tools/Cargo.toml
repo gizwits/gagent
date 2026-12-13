@@ -1,0 +1,15 @@
+[package]
+name = "c3tool"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "c3tool"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+md-5 = "0.10.6"
+serialport = { version = "4.8", default-features = false }
+sha2 = "0.10.9"

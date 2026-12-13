@@ -1,0 +1,107 @@
+Wi-Fi SoftAP image verification. All ranges are start-inclusive, end-exclusive.
+ESP-IDF v6.0.1 linux/arm64 manifest sha256:622e2c779f855334d1ec093eafc3b767e4a70fec2b7bfaa63863a80a782af7b7
+
+C2 GAgents formal
+softap.bin 370396 B data [0x00000,0x5a6dc) erase [0x00000,0x5b000) SHA-256 7c6416759b4acbc021d0f3135b55912ecdf1c86dbb21f843f385bda81f1874ae
+Total 370396 B, 91 sectors, highest erase limit 0x5b000
+
+C2 GAgents RAM
+softap.bin 370540 B data [0x00000,0x5a76c) erase [0x00000,0x5b000) SHA-256 7c609f938a712be91e5580d5487c1b87bc31afdde155d761ce3b71397340a3ad
+Total 370540 B, 91 sectors, highest erase limit 0x5b000
+
+C2 ESP-IDF formal
+bootloader.bin 17056 B data [0x00000,0x042a0) erase [0x00000,0x05000) SHA-256 168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09
+partition-table.bin 3072 B data [0x08000,0x08c00) erase [0x08000,0x09000) SHA-256 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+gagents_c2.bin 526976 B data [0x10000,0x90a80) erase [0x10000,0x91000) SHA-256 278f7315e7465a2410786efd8081a934ca6d63e0e2bb0dfcb47d9b9fb7c8ebbd
+Total 547104 B, 135 sectors, highest erase limit 0x91000
+
+C2 ESP-IDF RAM
+bootloader.bin 17056 B data [0x00000,0x042a0) erase [0x00000,0x05000) SHA-256 168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09
+partition-table.bin 3072 B data [0x08000,0x08c00) erase [0x08000,0x09000) SHA-256 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+gagents_c2.bin 527360 B data [0x10000,0x90c00) erase [0x10000,0x91000) SHA-256 6b1c142292203bf8c0152b50a9b9433d97f14f33b2c9446a7419ab250c68af16
+Total 547488 B, 135 sectors, highest erase limit 0x91000
+
+C3 GAgents formal
+softap.bin 441400 B data [0x00000,0x6bc38) erase [0x00000,0x6c000) SHA-256 5492661fd28945cc6c8e8dbe4a358feaaa88936f2f0f6f4ad4731f22942efbf6
+Total 441400 B, 108 sectors, highest erase limit 0x6c000
+
+C3 GAgents RAM
+softap.bin 441560 B data [0x00000,0x6bcd8) erase [0x00000,0x6c000) SHA-256 dfe6fb36e2e025d25815fda83863d1472cc3f07c37e8f7ab27fa953c85a080d1
+Total 441560 B, 108 sectors, highest erase limit 0x6c000
+
+C3 ESP-IDF formal
+bootloader.bin 18592 B data [0x00000,0x048a0) erase [0x00000,0x05000) SHA-256 757a58de424f38d4f0ae793b2c8f3396c613a5b4470aef29706de6c7e3bc83a8
+partition-table.bin 3072 B data [0x08000,0x08c00) erase [0x08000,0x09000) SHA-256 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+gagents_c3.bin 629200 B data [0x10000,0xa99d0) erase [0x10000,0xaa000) SHA-256 3733c77ffbb74fa221e24ace5b764a712a688c926f5de8b06ae904036f4c22a1
+Total 650864 B, 160 sectors, highest erase limit 0xaa000
+
+C3 ESP-IDF RAM
+bootloader.bin 18592 B data [0x00000,0x048a0) erase [0x00000,0x05000) SHA-256 757a58de424f38d4f0ae793b2c8f3396c613a5b4470aef29706de6c7e3bc83a8
+partition-table.bin 3072 B data [0x08000,0x08c00) erase [0x08000,0x09000) SHA-256 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+gagents_c3.bin 629584 B data [0x10000,0xa9b50) erase [0x10000,0xaa000) SHA-256 53bc5f0ed2a241b298420e2de9d2e3b6dd6edaea5bf6ebab988dd70cbe24cbe4
+Total 651248 B, 160 sectors, highest erase limit 0xaa000
+
+Both GAgents formal images match the previously accepted binaries.
+The C3 ESP-IDF build differs from the earlier accepted binary in the embedded ELF digest and image checksum/digest fields only.
+
+C2 board verification
+Entering esp32c2 download mode on /dev/cu.usbserial-110 via DTR/RTS
+/dev/cu.usbserial-110: esp32c2 ROM chip ID 12
+Embedded SPI flash: 4 MiB
+Chip type:          ESP8684H (revision v2.0)
+Crystal frequency:  26MHz
+Manufacturer: c8
+Device: 4016
+Detected flash size: 4MB
+The loader verified all eight written segments across the four images.
+
+idf final timing trial, same iPhone using DHCP
+WIFI AP_CLIENT_CONNECTED
+WIFI AP_LEASE addr=192.168.4.2
+WIFI AP_UDP_OK peer=192.168.4.2:63176 bytes=16 nonce=635d65725cdaddb5c9315e4f8a97f492
+iPhone local=192.168.4.2:63176 bytes=16 nonce=635d65725cdaddb5c9315e4f8a97f492
+
+self final timing trial, same iPhone using DHCP
+WIFI AP_CLIENT_CONNECTED
+WIFI AP_LEASE addr=192.168.4.2
+WIFI AP_UDP_OK peer=192.168.4.2:54124 bytes=16 nonce=2b20d96c6576cbcecf6feddbcf50f679
+iPhone local=192.168.4.2:54124 bytes=16 nonce=2b20d96c6576cbcecf6feddbcf50f679
+
+Restored [0,0x91000) followed by two identical backup comparisons.
+ebcb6adb9aa7c7000406425bd68fe23aa284517d0232854467701f89f4abba26  original-1.bin
+ebcb6adb9aa7c7000406425bd68fe23aa284517d0232854467701f89f4abba26  original-2.bin
+ebcb6adb9aa7c7000406425bd68fe23aa284517d0232854467701f89f4abba26  restored.bin
+ESP-ROM:esp32c2-eco4-20240515
+Project name: gagents_c2
+ready
+
+C3 board verification
+Entering esp32c3 download mode on /dev/cu.usbserial-110 via DTR/RTS
+/dev/cu.usbserial-110: esp32c3 ROM chip ID 5
+Chip type:          ESP32-C3 (QFN32) (revision v0.4)
+Crystal frequency:  40MHz
+Manufacturer: 5e
+Device: 4016
+Detected flash size: 4MB
+The loader verified all eight written segments across the four images.
+
+idf final timing trial, same iPhone using DHCP
+WIFI AP_CLIENT_CONNECTED
+WIFI AP_LEASE addr=192.168.4.2
+WIFI AP_UDP_OK peer=192.168.4.2:61550 bytes=16 nonce=f21f0844b82efc01c82cdb365adc0e62
+iPhone local=192.168.4.2:61550 bytes=16 nonce=f21f0844b82efc01c82cdb365adc0e62
+
+self final timing trial, same iPhone using DHCP
+WIFI AP_CLIENT_CONNECTED
+WIFI AP_LEASE addr=192.168.4.2
+WIFI AP_UDP_OK peer=192.168.4.2:54178 bytes=16 nonce=c7b67ff7b523f54f59b755502674f4cf
+iPhone local=192.168.4.2:54178 bytes=16 nonce=c7b67ff7b523f54f59b755502674f4cf
+
+Restored [0,0xaa000) followed by two identical backup comparisons.
+3021340d864dd536fbd29a05b9a084841878b75752e91ff1c22c48c8963193bd  original-1.bin
+3021340d864dd536fbd29a05b9a084841878b75752e91ff1c22c48c8963193bd  original-2.bin
+3021340d864dd536fbd29a05b9a084841878b75752e91ff1c22c48c8963193bd  restored.bin
+hello world
+hello world
+hello world
+hello world

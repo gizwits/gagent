@@ -1,0 +1,18 @@
+--- bignum_core.c
++++ bignum_core.c
+@@ -743,6 +743,7 @@
+     for (size_t i = 2; i < welem; i++) {
+         mbedtls_mpi_uint *Wcur = Wprev + AN_limbs;
+         mbedtls_mpi_core_montmul(Wcur, Wprev, W1, AN_limbs, N, AN_limbs, mm, temp);
++        prov_crypto_yield();
+         Wprev = Wcur;
+     }
+ }
+@@ -927,6 +928,7 @@
+             /* Multiply X by the selected element. */
+             mbedtls_mpi_core_montmul(X, X, Wselect, AN_limbs, N, AN_limbs, mm,
+                                      temp);
++            prov_crypto_yield();
+             window = 0;
+             window_bits = 0;
+         }

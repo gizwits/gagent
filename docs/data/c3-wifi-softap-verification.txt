@@ -1,0 +1,82 @@
+C3 Wi-Fi SoftAP
+
+Builds
+GAgents base 4a4150a. Load target 4 MiB ESP32-C3-DevKitC-02U, external 2.4 GHz antenna.
+Both images use AP-only, GAgents-C3-AP, channel 6, 20 MHz, WPA2-PSK/CCMP,
+PMF capable and optional, one client, 192.168.4.1/24, DHCPv4, UDP port 45550.
+Wi-Fi passwords use RAM storage. They are supplied over UART0 with local echo disabled.
+
+ESP-IDF v6.0.1 source revision 8c19b156084a0753687347cca1f5355782893533.
+Official linux/arm64 manifest sha256:622e2c779f855334d1ec093eafc3b767e4a70fec2b7bfaa63863a80a782af7b7.
+  bootloader.bin 18592 B data=[0x0,0x48a0) erase=[0x0,0x5000)
+    sha256=757a58de424f38d4f0ae793b2c8f3396c613a5b4470aef29706de6c7e3bc83a8
+  partition-table.bin 3072 B data=[0x8000,0x8c00) erase=[0x8000,0x9000)
+    sha256=7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+  gagents_c3.bin 629200 B data=[0x10000,0xa99d0) erase=[0x10000,0xaa000)
+    sha256=d6151079bcd76adb4abdb24cd1e6232ce25ecce6db23733fb43b86eec7bad39e
+  Total written 650864 B, 160 sectors (655360 B).
+  Independent clean builds yield identical bootloader, partition table, application and ELF.
+  ESP-IDF Station C3 retains all loadable code and data. Its image differs in ELF hash
+  metadata and the resulting footer checksum and validation digest.
+
+GAgents using Espressif GCC esp-15.2.0_20251204, esptool v5.3.dev3, and pinned Wi-Fi
+archives, ROM symbols, WPA Authenticator, lwIP and Espressif DHCP server.
+  softap.bin 441400 B data=[0x0,0x6bc38) erase=[0x0,0x6c000)
+    sha256=5492661fd28945cc6c8e8dbe4a358feaaa88936f2f0f6f4ad4731f22942efbf6
+  ROM component 5088 B at 0x0, XIP component 375864 B at 0x10000.
+  Total written 441400 B, 108 sectors (442368 B) for the merged image.
+  Independent clean builds yield identical merged images.
+  C3 and C2 Station images match clean builds of 4a4150a using the same host toolchain.
+  C3 SHA-256 4da41b7969a1e082510b42cecb65d68683a4e633f8d7d36ac7f07cc4a5b700e5
+  C2 SHA-256 aa38405f133a6fff3792baf236b24abde9babb31d672afcb3f8ee97151cb68eb
+
+Offline verification
+ESP-IDF host fixture passes 11 parser cases including 8/63-byte limits, spaces,
+empty/too short/too long/non-printing input, read timeout, and password buffer clearing.
+GAgents production image under C3 QEMU rejects empty, 7/64-byte and non-ASCII
+passwords without an echo. Valid synthetic input reaches PHY calibration.
+GAgents C3 QEMU replacement-radio fixture passes DHCP DISCOVER/OFFER/REQUEST/ACK
+for unicast and broadcast replies, then an exact 16-byte UDP echo. Pre-lease,
+short, alternate-source and broadcast-target UDP packets elicit no reply.
+Fixture evidence: build/wifi-softap-offline/results.log.
+Mac Rust tests cover serial redaction and lease-to-peer matching, accepted DHCP
+ACK parsing, and rejection of the wrong UDP source address, source port, length or payload.
+
+Hardware, 2026-12-06
+ESP32-C3 ROM ID 5, revision v0.4, JEDEC 5e:4016, 4 MiB Flash.
+The Mac kept its existing network connection for coordination. With the user's
+approval an iPhone served as the real Wi-Fi client. The Mac captured UART0.
+The Mac client was checked offline. Its hardware run is pending.
+The iPhone ran a-Shell mini Python with UDP bound to the DHCP address and connected
+to 192.168.4.1:45550. It required an exact 16-byte reply to a random request.
+
+ESP-IDF
+Original application emitted four hello world lines after a reset.
+Two reads of [0,0xaa000) were byte-identical, SHA-256
+3021340d864dd536fbd29a05b9a084841878b75752e91ff1c22c48c8963193bd.
+The [0,0xa7000) prefix matched the previous C3 recovery fingerprint.
+All three flash writes passed post-write validation.
+Physical USB cold boot: AP_READY, AP_CLIENT_CONNECTED and AP_LEASE 192.168.4.2.
+iPhone reply and board echo: client 192.168.4.2:53860, 16 bytes,
+nonce 5cb8534fb5f345b05b719d5646c7aafe.
+Evidence: build/wifi-softap-offline/idf-board/board.log and iphone.log.
+Restored [0,0xaa000) and verified every byte against the original read.
+Restored SHA-256 3021340d864dd536fbd29a05b9a084841878b75752e91ff1c22c48c8963193bd.
+Four hello world lines after reset; serial released.
+Recovery evidence: build/wifi-softap-offline/idf-board/restore.sha256 and restored-uart.log.
+
+GAgents
+Original application emitted four hello world lines after a reset.
+Two fresh reads of [0,0x6c000) were byte-identical and matched the prefix of the
+official window's restored image, SHA-256
+eb9982a764664fc8cba596e244f6617c30a8f4be87d2745d25185a36d3354434.
+The self-developed image passed post-write validation.
+Independent physical USB cold boot: AP_READY, AP_CLIENT_CONNECTED and new
+AP_LEASE 192.168.4.2.
+iPhone reply and board echo: client 192.168.4.2:51975, 16 bytes,
+nonce 7ef210c79bb9e786dee4f6d1a01dbabd.
+Evidence: build/wifi-softap-offline/self-board/board.log and iphone.log.
+Restored [0,0x6c000) and verified every byte against the original read.
+Restored SHA-256 eb9982a764664fc8cba596e244f6617c30a8f4be87d2745d25185a36d3354434.
+Four hello world lines after reset; serial released and returned to coordination.
+Recovery evidence: build/wifi-softap-offline/self-board/restore.sha256 and restored-uart.log.

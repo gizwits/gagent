@@ -1,0 +1,14 @@
+2026-12-04, 4 MiB ESP8684-DevKitC-02, /dev/cu.usbserial-110, 74880 8N1
+ROM chip ID 12; eFuse and JEDEC c8 40 16 confirm a 4 MiB flash.
+Bare and kernel Flash MD5 verified. Native esptool 5.3.dev3 verified all three segments of each ESP-IDF image.
+bare: 234 rows, including 20 EN resets, 14 protocol cases, 200 echo replies, zero wrong, zero timeouts
+kernel: 234 rows, including 20 EN resets, 14 protocol cases, 200 echo replies, zero wrong, zero timeouts
+idf: 234 rows, including 20 EN resets, 14 protocol cases, 200 echo replies, zero wrong, zero timeouts
+Original first 196608 B, verified by two backup reads and a pre-write read: SHA-256 9633fdd1a463ff0362e8cce0079c82ce5d24b029531f6ee88e77408d387377c0
+Restored first 196608 B matched the backup byte for byte.
+Physical UART after restoration: the periodic timing check matched ready at 34.852 ms after requesting EN release.
+A_period_samples_ms=250.042,250.984
+B_period_samples_ms=999.950,999.941
+Passive UART captures: 12 tick A lines and 3 tick B lines.
+DIAG_HEAP main_total_bytes=216688 main_free_bytes=203876 main_used_bytes=12812 uart_install_bytes=1536
+Physical make console: OK board=esp8684-devkitc-02 soc=esp32c2 baud=74880

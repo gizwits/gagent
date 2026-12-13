@@ -1,0 +1,7 @@
+implementation,batch,trial,status,failure_stage,rom,password_sent_us,driver_ready_us,dns_ok_us,ram_us,channel,associated,disconnect_reason,free_bytes,largest_block,heap_managed_bytes,rtc_free_bytes,rtc_managed_bytes,probe_heap_bytes,scan_found_us,associated_us,ip_ready_us,association_retries,association_retry_reason_at_ms
+gagents,custom-diag,1,pass,,true,1418014,84291,2987971,3991124,6,true,,73872,73840,106496,0,0,0,1417976,1934405,2972234,0,
+gagents,custom-diag,2,pass,,true,1418865,85018,2991631,3995832,6,true,,73872,73840,106496,0,0,0,1418827,1950197,2977208,0,
+gagents,custom-diag,3,pass,,true,1417409,83641,3150754,4153966,6,true,,73872,73840,106496,0,0,0,1417366,1941896,3136538,0,
+idf,wifi-diag,1,pass,,true,1630836,297367,2963469,3963005,6,true,,123664,120832,187536,0,0,0,1630768,1915326,2936724,0,
+idf,wifi-diag,2,pass,,true,1633754,300654,2991208,3990841,6,true,,123664,120832,187536,0,0,0,1633692,1926640,2949263,0,
+idf,wifi-diag,3,pass,,true,1629618,296096,3371334,4371635,6,true,,123664,120832,187536,0,0,0,1629578,1913871,3360165,0,

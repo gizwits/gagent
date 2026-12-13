@@ -1,0 +1,527 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -7 +7 @@
+-project(wifi_prov)
++project(wifi_prov VERSION 1.0.0)
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -2 +2,2 @@
+-                    INCLUDE_DIRS ".")
++                    INCLUDE_DIRS "."
++                    REQUIRES esp_wifi esp_event esp_netif esp_timer network_provisioning)
+--- a/main/app_main.c
++++ b/main/app_main.c
+@@ -20 +20,2 @@
+-#include <nvs_flash.h>
++#include <esp_private/wifi.h>
++#include <esp_timer.h>
+@@ -31 +31,0 @@
+-#include "qrcode.h"
+@@ -37,3 +36,0 @@
+-#define EXAMPLE_PROV_SEC2_USERNAME          "wifiprov"
+-#define EXAMPLE_PROV_SEC2_PWD               "abcd1234"
+-
+@@ -106,5 +103,11 @@
+-
+-#define PROV_QR_VERSION         "v1"
+-#define PROV_TRANSPORT_SOFTAP   "softap"
+-#define PROV_TRANSPORT_BLE      "ble"
+-#define QRCODE_BASE_URL         "https://espressif.github.io/esp-jumpstart/qrcode.html"
++static esp_netif_t *station_netif;
++static esp_timer_handle_t dhcp_timer;
++
++static void dhcp_timeout(void *arg)
++{
++    esp_netif_ip_info_t ip_info = {0};
++    if (esp_netif_get_ip_info(station_netif, &ip_info) == ESP_OK && ip_info.ip.addr == 0) {
++        ESP_LOGW(TAG, "PROV DHCP_TIMEOUT");
++        esp_wifi_disconnect();
++    }
++}
+@@ -121,10 +124,3 @@
+-        case NETWORK_PROV_WIFI_CRED_RECV: {
+-            wifi_sta_config_t *wifi_sta_cfg = (wifi_sta_config_t *)event_data;
+-            ESP_LOGI(TAG, "Received Wi-Fi credentials"
+-                     "\n\tSSID     : %.*s\n\tPassword : %.*s",
+-                     (int) sizeof(wifi_sta_cfg->ssid),
+-                     (const char *) wifi_sta_cfg->ssid,
+-                     (int) sizeof(wifi_sta_cfg->password),
+-                     (const char *) wifi_sta_cfg->password);
+-            break;
+-        }
++        case NETWORK_PROV_WIFI_CRED_RECV:
++            ESP_LOGI(TAG, "PROV CREDENTIALS_RECEIVED");
++            break;
+@@ -132,15 +128,2 @@
+-            network_prov_wifi_sta_fail_reason_t *reason = (network_prov_wifi_sta_fail_reason_t *)event_data;
+-            ESP_LOGE(TAG, "Provisioning failed!\n\tReason : %s"
+-                     "\n\tPlease reset to factory and retry provisioning",
+-                     (*reason == NETWORK_PROV_WIFI_STA_AUTH_ERROR) ?
+-                     "Wi-Fi station authentication failed" : "Wi-Fi access-point not found");
+-#ifdef CONFIG_EXAMPLE_RESET_PROV_MGR_ON_FAILURE
+-            /* Reset the state machine on provisioning failure.
+-             * This is enabled by the CONFIG_EXAMPLE_RESET_PROV_MGR_ON_FAILURE configuration.
+-             * It allows the provisioning manager to retry the provisioning process
+-             * based on the number of attempts specified in wifi_conn_attempts. After attempting
+-             * the maximum number of retries, the provisioning manager will reset the state machine
+-             * and the provisioning process will be terminated.
+-             */
+-            network_prov_mgr_reset_wifi_sm_state_on_failure();
+-#endif
++            const network_prov_wifi_sta_fail_reason_t *reason = event_data;
++            ESP_LOGE(TAG, "PROV STA_FAILED reason=%d", *reason);
+@@ -164,2 +147,4 @@
+-        case WIFI_EVENT_STA_START:
+-            esp_wifi_connect();
++        case WIFI_EVENT_STA_CONNECTED:
++            ESP_LOGI(TAG, "PROV STA_ASSOCIATED");
++            esp_timer_stop(dhcp_timer);
++            ESP_ERROR_CHECK(esp_timer_start_once(dhcp_timer, 15 * 1000000ULL));
+@@ -168,2 +153 @@
+-            ESP_LOGI(TAG, "Disconnected. Connecting to the AP again...");
+-            esp_wifi_connect();
++            esp_timer_stop(dhcp_timer);
+@@ -182,0 +167 @@
++        esp_timer_stop(dhcp_timer);
+@@ -184 +169 @@
+-        ESP_LOGI(TAG, "Connected with IP Address:" IPSTR, IP2STR(&event->ip_info.ip));
++        ESP_LOGI(TAG, "PROV DHCP_BOUND ipv4=" IPSTR, IP2STR(&event->ip_info.ip));
+@@ -215,7 +199,0 @@
+-}
+-
+-static void wifi_init_sta(void)
+-{
+-    /* Start Wi-Fi in station mode */
+-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+-    ESP_ERROR_CHECK(esp_wifi_start());
+@@ -242,3 +219,0 @@
+-    if (inbuf) {
+-        ESP_LOGI(TAG, "Received data: %.*s", inlen, (char *)inbuf);
+-    }
+@@ -254,31 +228,0 @@
+-}
+-
+-static void wifi_prov_print_qr(const char *name, const char *username, const char *pop, const char *transport)
+-{
+-    if (!name || !transport) {
+-        ESP_LOGW(TAG, "Cannot generate QR code payload. Data missing.");
+-        return;
+-    }
+-    char payload[150] = {0};
+-    if (pop) {
+-#if CONFIG_EXAMPLE_PROV_SECURITY_VERSION_1
+-        snprintf(payload, sizeof(payload), "{\"ver\":\"%s\",\"name\":\"%s\"" \
+-                 ",\"pop\":\"%s\",\"transport\":\"%s\"}",
+-                 PROV_QR_VERSION, name, pop, transport);
+-#elif CONFIG_EXAMPLE_PROV_SECURITY_VERSION_2
+-        snprintf(payload, sizeof(payload), "{\"ver\":\"%s\",\"name\":\"%s\"" \
+-                 ",\"username\":\"%s\",\"pop\":\"%s\",\"transport\":\"%s\"}",
+-                 PROV_QR_VERSION, name, username, pop, transport);
+-#endif
+-    } else {
+-        snprintf(payload, sizeof(payload), "{\"ver\":\"%s\",\"name\":\"%s\"" \
+-                 ",\"transport\":\"%s\",\"network\":\"wifi\"}",
+-                 PROV_QR_VERSION, name, transport);
+-    }
+-    //TODO: Add the network protocol type to the QR code payload
+-#ifdef CONFIG_EXAMPLE_PROV_SHOW_QR
+-    ESP_LOGI(TAG, "Scan this QR code from the provisioning application for Provisioning.");
+-    esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
+-    esp_qrcode_generate(&cfg, payload);
+-#endif /* CONFIG_EXAMPLE_PROV_SHOW_QR */
+-    ESP_LOGI(TAG, "If QR code is not visible, copy paste the below URL in a browser.\n%s?data=%s", QRCODE_BASE_URL, payload);
+@@ -317,11 +260,0 @@
+-    /* Initialize NVS partition */
+-    esp_err_t ret = nvs_flash_init();
+-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        /* NVS partition was truncated
+-         * and needs to be erased */
+-        ESP_ERROR_CHECK(nvs_flash_erase());
+-
+-        /* Retry nvs_flash_init */
+-        ESP_ERROR_CHECK(nvs_flash_init());
+-    }
+-
+@@ -341,0 +275,2 @@
++    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_STA_CONNECTED, &event_handler, NULL));
++    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED, &event_handler, NULL));
+@@ -344 +279,6 @@
+-    esp_netif_create_default_wifi_sta();
++    station_netif = esp_netif_create_default_wifi_sta();
++    const esp_timer_create_args_t dhcp_timer_args = {
++        .callback = dhcp_timeout,
++        .name = "prov_dhcp",
++    };
++    ESP_ERROR_CHECK(esp_timer_create(&dhcp_timer_args, &dhcp_timer));
+@@ -349,0 +290,2 @@
++    ESP_ERROR_CHECK(esp_wifi_internal_set_log_level(WIFI_LOG_NONE));
++    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
+@@ -353 +294,0 @@
+-#ifdef CONFIG_EXAMPLE_RESET_PROV_MGR_ON_FAILURE
+@@ -355 +296 @@
+-            .wifi_conn_attempts =  CONFIG_EXAMPLE_PROV_MGR_CONNECTION_CNT,
++            .wifi_conn_attempts = 1,
+@@ -357 +297,0 @@
+-#endif
+@@ -390,19 +330,9 @@
+-    bool provisioned = false;
+-#ifdef CONFIG_EXAMPLE_RESET_PROVISIONED
+-    network_prov_mgr_reset_wifi_provisioning();
+-#else
+-    /* Let's find out if the device is provisioned */
+-    ESP_ERROR_CHECK(network_prov_mgr_is_wifi_provisioned(&provisioned));
+-
+-#endif
+-    /* If device is not yet provisioned start provisioning service */
+-    if (!provisioned) {
+-        ESP_LOGI(TAG, "Starting provisioning");
+-
+-        /* What is the Device Service Name that we want
+-         * This translates to :
+-         *     - Wi-Fi SSID when scheme is network_prov_scheme_softap
+-         *     - device name when scheme is network_prov_scheme_ble
+-         */
+-        char service_name[12];
+-        get_device_service_name(service_name, sizeof(service_name));
++    ESP_LOGI(TAG, "Starting provisioning");
++
++    /* What is the Device Service Name that we want
++     * This translates to :
++     *     - Wi-Fi SSID when scheme is network_prov_scheme_softap
++     *     - device name when scheme is network_prov_scheme_ble
++     */
++    char service_name[12];
++    get_device_service_name(service_name, sizeof(service_name));
+@@ -411,22 +341,20 @@
+-        /* What is the security level that we want (0, 1, 2):
+-         *      - NETWORK_PROV_SECURITY_0 is simply plain text communication.
+-         *      - NETWORK_PROV_SECURITY_1 is secure communication which consists of secure handshake
+-         *          using X25519 key exchange and proof of possession (pop) and AES-CTR
+-         *          for encryption/decryption of messages.
+-         *      - NETWORK_PROV_SECURITY_2 SRP6a based authentication and key exchange
+-         *        + AES-GCM encryption/decryption of messages
+-         */
+-        network_prov_security_t security = NETWORK_PROV_SECURITY_1;
+-
+-        /* Do we want a proof-of-possession (ignored if Security 0 is selected):
+-         *      - this should be a string with length > 0
+-         *      - NULL if not used
+-         */
+-        const char *pop = "abcd1234";
+-
+-        /* This is the structure for passing security parameters
+-         * for the protocomm security 1.
+-         */
+-        network_prov_security1_params_t *sec_params = pop;
+-
+-        const char *username  = NULL;
++    /* What is the security level that we want (0, 1, 2):
++     *      - NETWORK_PROV_SECURITY_0 is simply plain text communication.
++     *      - NETWORK_PROV_SECURITY_1 is secure communication which consists of secure handshake
++     *          using X25519 key exchange and proof of possession (pop) and AES-CTR
++     *          for encryption/decryption of messages.
++     *      - NETWORK_PROV_SECURITY_2 SRP6a based authentication and key exchange
++     *        + AES-GCM encryption/decryption of messages
++     */
++    network_prov_security_t security = NETWORK_PROV_SECURITY_1;
++
++    /* Do we want a proof-of-possession (ignored if Security 0 is selected):
++     *      - this should be a string with length > 0
++     *      - NULL if not used
++     */
++    const char *pop = "abcd1234";
++
++    /* This is the structure for passing security parameters
++     * for the protocomm security 1.
++     */
++    network_prov_security1_params_t *sec_params = pop;
+@@ -435,57 +363,42 @@
+-        network_prov_security_t security = NETWORK_PROV_SECURITY_2;
+-        /* The username must be the same one, which has been used in the generation of salt and verifier */
+-
+-#if CONFIG_EXAMPLE_PROV_SEC2_DEV_MODE
+-        /* This pop field represents the password that will be used to generate salt and verifier.
+-         * The field is present here in order to generate the QR code containing password.
+-         * In production this password field shall not be stored on the device */
+-        const char *username  = EXAMPLE_PROV_SEC2_USERNAME;
+-        const char *pop = EXAMPLE_PROV_SEC2_PWD;
+-#elif CONFIG_EXAMPLE_PROV_SEC2_PROD_MODE
+-        /* The username and password shall not be embedded in the firmware,
+-         * they should be provided to the user by other means.
+-         * e.g. QR code sticker */
+-        const char *username  = NULL;
+-        const char *pop = NULL;
+-#endif
+-        /* This is the structure for passing security parameters
+-         * for the protocomm security 2.
+-         * If dynamically allocated, sec2_params pointer and its content
+-         * must be valid till NETWORK_PROV_END event is triggered.
+-         */
+-        network_prov_security2_params_t sec2_params = {};
+-
+-        ESP_ERROR_CHECK(example_get_sec2_salt(&sec2_params.salt, &sec2_params.salt_len));
+-        ESP_ERROR_CHECK(example_get_sec2_verifier(&sec2_params.verifier, &sec2_params.verifier_len));
+-
+-        network_prov_security2_params_t *sec_params = &sec2_params;
+-#endif
+-        /* What is the service key (could be NULL)
+-         * This translates to :
+-         *     - Wi-Fi password when scheme is network_prov_scheme_softap
+-         *          (Minimum expected length: 8, maximum 64 for WPA2-PSK)
+-         *     - simply ignored when scheme is network_prov_scheme_ble
+-         */
+-        const char *service_key = NULL;
+-
+-#ifdef CONFIG_EXAMPLE_PROV_TRANSPORT_BLE
+-        /* This step is only useful when scheme is network_prov_scheme_ble. This will
+-         * set a custom 128 bit UUID which will be included in the BLE advertisement
+-         * and will correspond to the primary GATT service that provides provisioning
+-         * endpoints as GATT characteristics. Each GATT characteristic will be
+-         * formed using the primary service UUID as base, with different auto assigned
+-         * 12th and 13th bytes (assume counting starts from 0th byte). The client side
+-         * applications must identify the endpoints by reading the User Characteristic
+-         * Description descriptor (0x2901) for each characteristic, which contains the
+-         * endpoint name of the characteristic */
+-        uint8_t custom_service_uuid[] = {
+-            /* LSB <---------------------------------------
+-             * ---------------------------------------> MSB */
+-            0xb4, 0xdf, 0x5a, 0x1c, 0x3f, 0x6b, 0xf4, 0xbf,
+-            0xea, 0x4a, 0x82, 0x03, 0x04, 0x90, 0x1a, 0x02,
+-        };
+-
+-        /* If your build fails with linker errors at this point, then you may have
+-         * forgotten to enable the BT stack or BTDM BLE settings in the SDK (e.g. see
+-         * the sdkconfig.defaults in the example project) */
+-        network_prov_scheme_ble_set_service_uuid(custom_service_uuid);
++    network_prov_security_t security = NETWORK_PROV_SECURITY_2;
++    /* This is the structure for passing security parameters
++     * for the protocomm security 2.
++     * If dynamically allocated, sec2_params pointer and its content
++     * must be valid till NETWORK_PROV_END event is triggered.
++     */
++    static network_prov_security2_params_t sec2_params;
++
++    ESP_ERROR_CHECK(example_get_sec2_salt(&sec2_params.salt, &sec2_params.salt_len));
++    ESP_ERROR_CHECK(example_get_sec2_verifier(&sec2_params.verifier, &sec2_params.verifier_len));
++
++    network_prov_security2_params_t *sec_params = &sec2_params;
++#endif
++    /* What is the service key (could be NULL)
++     * This translates to :
++     *     - Wi-Fi password when scheme is network_prov_scheme_softap
++     *          (Minimum expected length: 8, maximum 64 for WPA2-PSK)
++     *     - simply ignored when scheme is network_prov_scheme_ble
++     */
++    const char *service_key = NULL;
++
++#ifdef CONFIG_EXAMPLE_PROV_TRANSPORT_BLE
++    /* This step is only useful when scheme is network_prov_scheme_ble. This will
++     * set a custom 128 bit UUID which will be included in the BLE advertisement
++     * and will correspond to the primary GATT service that provides provisioning
++     * endpoints as GATT characteristics. Each GATT characteristic will be
++     * formed using the primary service UUID as base, with different auto assigned
++     * 12th and 13th bytes (assume counting starts from 0th byte). The client side
++     * applications must identify the endpoints by reading the User Characteristic
++     * Description descriptor (0x2901) for each characteristic, which contains the
++     * endpoint name of the characteristic */
++    uint8_t custom_service_uuid[] = {
++        /* LSB <---------------------------------------
++         * ---------------------------------------> MSB */
++        0xb4, 0xdf, 0x5a, 0x1c, 0x3f, 0x6b, 0xf4, 0xbf,
++        0xea, 0x4a, 0x82, 0x03, 0x04, 0x90, 0x1a, 0x02,
++    };
++
++    /* If your build fails with linker errors at this point, then you may have
++     * forgotten to enable the BT stack or BTDM BLE settings in the SDK (e.g. see
++     * the sdkconfig.defaults in the example project) */
++    network_prov_scheme_ble_set_service_uuid(custom_service_uuid);
+@@ -494,9 +407,9 @@
+-        /* An optional endpoint that applications can create if they expect to
+-         * get some additional custom data during provisioning workflow.
+-         * The endpoint name can be anything of your choice.
+-         * This call must be made before starting the provisioning.
+-         */
+-        network_prov_mgr_endpoint_create("custom-data");
+-
+-        /* Do not stop and de-init provisioning even after success,
+-         * so that we can restart it later. */
++    /* An optional endpoint that applications can create if they expect to
++     * get some additional custom data during provisioning workflow.
++     * The endpoint name can be anything of your choice.
++     * This call must be made before starting the provisioning.
++     */
++    network_prov_mgr_endpoint_create("custom-data");
++
++    /* Do not stop and de-init provisioning even after success,
++     * so that we can restart it later. */
+@@ -504,33 +417,17 @@
+-        network_prov_mgr_disable_auto_stop(1000);
+-#endif
+-        /* Start provisioning service */
+-        ESP_ERROR_CHECK(network_prov_mgr_start_provisioning(security, (const void *) sec_params, service_name, service_key));
+-
+-        /* The handler for the optional endpoint created above.
+-         * This call must be made after starting the provisioning, and only if the endpoint
+-         * has already been created above.
+-         */
+-        network_prov_mgr_endpoint_register("custom-data", custom_prov_data_handler, NULL);
+-
+-        /* Uncomment the following to wait for the provisioning to finish and then release
+-         * the resources of the manager. Since in this case de-initialization is triggered
+-         * by the default event loop handler, we don't need to call the following */
+-        // network_prov_mgr_wait();
+-        // network_prov_mgr_deinit();
+-        /* Print QR code for provisioning */
+-#ifdef CONFIG_EXAMPLE_PROV_TRANSPORT_BLE
+-        wifi_prov_print_qr(service_name, username, pop, PROV_TRANSPORT_BLE);
+-#else /* CONFIG_EXAMPLE_PROV_TRANSPORT_SOFTAP */
+-        wifi_prov_print_qr(service_name, username, pop, PROV_TRANSPORT_SOFTAP);
+-#endif /* CONFIG_EXAMPLE_PROV_TRANSPORT_BLE */
+-    } else {
+-        ESP_LOGI(TAG, "Already provisioned, starting Wi-Fi STA");
+-
+-        /* We don't need the manager as device is already provisioned,
+-         * so let's release it's resources */
+-        ESP_ERROR_CHECK(network_prov_mgr_deinit());
+-
+-        ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &event_handler, NULL));
+-        /* Start Wi-Fi station */
+-        wifi_init_sta();
+-    }
++    network_prov_mgr_disable_auto_stop(1000);
++#endif
++    /* Start provisioning service */
++    ESP_ERROR_CHECK(network_prov_mgr_start_provisioning(security, (const void *) sec_params, service_name, service_key));
++
++    /* The handler for the optional endpoint created above.
++     * This call must be made after starting the provisioning, and only if the endpoint
++     * has already been created above.
++     */
++    network_prov_mgr_endpoint_register("custom-data", custom_prov_data_handler, NULL);
++
++    /* Uncomment the following to wait for the provisioning to finish and then release
++     * the resources of the manager. Since in this case de-initialization is triggered
++     * by the default event loop handler, we don't need to call the following */
++    // network_prov_mgr_wait();
++    // network_prov_mgr_deinit();
++    ESP_LOGI(TAG, "PROV READY service=%s", service_name);
+--- a/components/network_provisioning/CMakeLists.txt
++++ b/components/network_provisioning/CMakeLists.txt
+@@ -29 +29 @@
+-set(priv_requires protobuf-c bt esp_timer esp_wifi openthread)
++set(priv_requires protobuf-c bt esp_timer esp_wifi openthread json_generator mbedtls)
+--- a/components/network_provisioning/src/manager.c
++++ b/components/network_provisioning/src/manager.c
+@@ -38 +37,0 @@
+-#define WIFI_PROV_STORAGE_BIT       BIT0
+@@ -1487,13 +1485,0 @@
+-static void debug_print_wifi_credentials(wifi_sta_config_t sta, const char *pretext)
+-{
+-    size_t passlen = strnlen((const char *) sta.password, sizeof(sta.password));
+-    ESP_LOGD(TAG, "%s Wi-Fi SSID     : %.*s", pretext,
+-             (int) sizeof(sta.ssid), (const char *) sta.ssid);
+-
+-    if (passlen) {
+-        /* Mask password partially if longer than 3, else mask it completely */
+-        memset(sta.password + (passlen > 3), '*', passlen - 2 * (passlen > 3));
+-        ESP_LOGD(TAG, "%s Wi-Fi Password : %.*s", pretext, (int) passlen, (const char *) sta.password);
+-    }
+-}
+-
+@@ -1516 +1501,0 @@
+-        debug_print_wifi_credentials(wifi_cfg.sta, "Found");
+@@ -1547,3 +1532,2 @@
+-    execute_event_cb(NETWORK_PROV_SET_WIFI_STA_CONFIG, (void *)wifi_cfg, sizeof(wifi_config_t));
+-
+-    if (prov_ctx->prov_state >= NETWORK_PROV_STATE_CRED_RECV) {
++    if (prov_ctx->prov_state >= NETWORK_PROV_STATE_CRED_RECV &&
++            prov_ctx->prov_state != NETWORK_PROV_STATE_FAIL) {
+@@ -1554 +1537,0 @@
+-    debug_print_wifi_credentials(wifi_cfg->sta, "Received");
+@@ -1568,3 +1551 @@
+-    /* Set Wi-Fi storage again to flash to keep the newly
+-     * provided credentials on NVS */
+-    if (esp_wifi_set_storage(WIFI_STORAGE_FLASH) != ESP_OK) {
++    if (esp_wifi_set_storage(WIFI_STORAGE_RAM) != ESP_OK) {
+@@ -1596 +1577 @@
+-    execute_event_cb(NETWORK_PROV_WIFI_CRED_RECV, (void *)&wifi_cfg->sta, sizeof(wifi_cfg->sta));
++    execute_event_cb(NETWORK_PROV_WIFI_CRED_RECV, NULL, 0);
+@@ -2047 +2028,2 @@
+-    } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
++    } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP &&
++               prov_ctx->prov_state == NETWORK_PROV_STATE_CRED_RECV) {
+@@ -2089,0 +2072 @@
++            prov_ctx->wifi_disconnect_reason = NETWORK_PROV_WIFI_STA_AP_NOT_FOUND;
+@@ -2109,0 +2093,6 @@
++                wifi_config_t empty = {0};
++                esp_err_t err = esp_wifi_set_config(WIFI_IF_STA, &empty);
++                if (err != ESP_OK) {
++                    ESP_LOGE(TAG, "Failed to clear Wi-Fi configuration: %s", esp_err_to_name(err));
++                }
++
+@@ -2451,4 +2440 @@
+-        /* Change Wi-Fi storage to RAM temporarily and erase any old
+-         * credentials in RAM(i.e. without erasing the copy on NVS). Also
+-         * call disconnect to make sure device doesn't remain connected
+-         * to the AP whose credentials were present earlier */
++        /* Clear any stale station connection and keep Wi-Fi storage in RAM. */
+@@ -2462,2 +2447,0 @@
+-        /* WiFi storage needs to be restored before exiting this API */
+-        restore_wifi_flag |= WIFI_PROV_STORAGE_BIT;
+@@ -2647,6 +2630,0 @@
+-#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+-    if (restore_wifi_flag & WIFI_PROV_STORAGE_BIT) {
+-        /* Restore WiFi storage back to FLASH */
+-        esp_wifi_set_storage(WIFI_STORAGE_FLASH);
+-    }
+-#endif
+@@ -2741 +2718,0 @@
+-    uint8_t restore_wifi_flag = 0;
+@@ -2754 +2730,0 @@
+-    restore_wifi_flag |= WIFI_PROV_STORAGE_BIT;
+@@ -2772,3 +2747,0 @@
+-    if (restore_wifi_flag & WIFI_PROV_STORAGE_BIT) {
+-        esp_wifi_set_storage(WIFI_STORAGE_FLASH);
+-    }
+--- a/components/network_provisioning/src/handlers.c
++++ b/components/network_provisioning/src/handlers.c
+@@ -24,0 +25 @@
++#include "mbedtls/platform_util.h"
+@@ -41,2 +42,5 @@
+-    free(*ctx);
+-    *ctx = NULL;
++    if (*ctx) {
++        mbedtls_platform_zeroize(*ctx, sizeof(**ctx));
++        free(*ctx);
++        *ctx = NULL;
++    }
+@@ -54 +58 @@
+-    free(*ctx);
++    free_network_prov_ctx(ctx);
+@@ -84,0 +89 @@
++        ESP_LOGI(TAG, "PROV STATUS_CONNECTED");
+@@ -104,6 +109 @@
+-    wifi_config_t *wifi_cfg = get_wifi_config(ctx);
+-    if (wifi_cfg) {
+-        free_network_prov_ctx(ctx);
+-    }
+-
+-    wifi_cfg = new_wifi_config(ctx);
++    wifi_config_t *wifi_cfg = new_wifi_config(ctx);
+--- a/components/network_provisioning/src/network_config.c
++++ b/components/network_provisioning/src/network_config.c
+@@ -8,0 +9 @@
++#include "mbedtls/platform_util.h"
+@@ -292,0 +294 @@
++        mbedtls_platform_zeroize(&req_data, sizeof(req_data));
+@@ -542,0 +545,10 @@
++    if (req->payload_case == NETWORK_CONFIG_PAYLOAD__PAYLOAD_CMD_SET_WIFI_CONFIG &&
++        req->cmd_set_wifi_config) {
++        CmdSetWifiConfig *credentials = req->cmd_set_wifi_config;
++        if (credentials->ssid.len) {
++            mbedtls_platform_zeroize(credentials->ssid.data, credentials->ssid.len);
++        }
++        if (credentials->passphrase.len) {
++            mbedtls_platform_zeroize(credentials->passphrase.data, credentials->passphrase.len);
++        }
++    }

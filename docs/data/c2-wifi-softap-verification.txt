@@ -1,0 +1,114 @@
+4 MiB ESP8684-DevKitC-02 (ESP32-C2 ECO4) Wi-Fi SoftAP
+
+Build inputs
+GAgents base 8926c68 plus the C2 SoftAP port. Both images use AP-only,
+GAgents-C2-AP, channel 6, 20 MHz, WPA2-PSK/CCMP, optional PMF, one client,
+192.168.4.1/24, DHCPv4 and a 16-byte UDP echo on port 45550. Compatible with
+ROM ID 12 from rev v2.0 (ECO4), 26 MHz XTAL, 120 MHz application CPU,
+4 MiB/DIO30, UART0 at 74880 8N1, and download baud 115200.
+
+ESP-IDF v6.0.1, source 8c19b156084a0753687347cca1f5355782893533.
+Official linux/arm64 manifest sha256:622e2c779f855334d1ec093eafc3b767e4a70fec2b7bfaa63863a80a782af7b7.
+Defaults order: sdkconfig.defaults, sdkconfig.defaults.esp32c2,
+sdkconfig.wifi-ap, sdkconfig.wifi-ap.esp32c2. Final config selects ECO4 ROM
+symbols, four universal MAC addresses and 120 MHz application CPU.
+
+  bootloader.bin 17056 B data=[0x0,0x42a0) erase=[0x0,0x5000)
+    sha256=168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09
+  partition-table.bin 3072 B data=[0x8000,0x8c00) erase=[0x8000,0x9000)
+    sha256=7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+  gagents_c2.bin 526976 B data=[0x10000,0x90a80) erase=[0x10000,0x91000)
+    sha256=278f7315e7465a2410786efd8081a934ca6d63e0e2bb0dfcb47d9b9fb7c8ebbd
+  gagents_c2.elf 7061356 B
+    sha256=94491dcf48a887315a7d3748d218aaeff31bca1a347e3f86d5c69bb9f90f6993
+  Total written 547104 B, 135 sectors (540 KiB). Highest erase end 0x91000.
+  Independent clean builds match all flash segments, ELF and sdkconfig byte-for-byte.
+  Application verifies WIFI_IF_AP and esp_netif MAC equality before AP_READY.
+
+GAgents uses Espressif GCC esp-15.2.0_20251204, esptool v5.3.dev3, C2
+ECO4 ROM symbols and the four C2 Station Wi-Fi/PHY archives. The WPA
+Authenticator and DHCP Server use the same pins as C3 SoftAP. The C2
+coexistence event 15 preserves the ROM-provided default TX PTI.
+
+  softap.bin 370396 B data=[0x0,0x5a6dc) erase=[0x0,0x5b000)
+    sha256=7c6416759b4acbc021d0f3135b55912ecdf1c86dbb21f843f385bda81f1874ae
+  softap.rom.bin 2768 B at 0x0
+    sha256=d3de7d2c72a2672d5452c4314b290896593e41baccfc1cb466fd70b087ffca45
+  softap.xip.bin 304860 B at 0x10000
+    sha256=45025c016043872b6a87e74a02fdddb7ecf614f1679f6be393eca8f021a80cef
+  softap.elf 1188760 B
+    sha256=04ddfddd7f449b8818fe15ed870f5c6fd14679eb8ff9689e3f297478b7bb9687
+  Program the single merged image, 91 sectors (364 KiB), erase end 0x5b000.
+  Independent clean builds match the merged file and both splits byte-for-byte.
+  Application verifies WIFI_IF_AP, WPA Authenticator and netif MAC equality before AP_READY.
+
+Size and RAM
+GAgents writes 176708 fewer bytes and covers 44 fewer 4 KiB sectors (176 KiB).
+GAgents reserves 175968 B of linked main SRAM, including a 106496 B heap.
+ESP-IDF uses 70396 B of link-time static main SRAM. These are link summaries.
+The immediately allocatable RAM on each board has not been sampled.
+
+Offline regression evidence
+Self-built C3 SoftAP, C3 Station and C2 Station match the hashes in
+c3-wifi-softap-verification.txt. Clean C3/C2 BLE GATT builds match kernel/ble/README.md.
+The fixed-container C2 Station and C3/C2 BLE images match their pre-port builds.
+The C3 Station and SoftAP comparator applications differ in their embedded ELF
+hashes and checksum/hash footers. Their bootloaders and partition tables match.
+C3 QEMU replacement-radio fixture passes unicast and broadcast DHCP/UDP
+and rejects empty, short and non-printable credentials. Rust: 27 tests pass.
+The C2 trace verifier compares the ROM, AP BSSID, DHCPv4 lease, client source port
+and complete 16-byte nonce from the same boot. Synthetic C2 traces pass.
+
+Hardware acceptance
+Initial official window, 2026-12-06
+Board confirmed ESP8684H v2.0 ECO4, ROM ID 12, 26 MHz, eFuse and JEDEC c8:4016
+4 MiB. The original application started as gagents_c2 and reached ready.
+Two reads of [0,0x91000) (593920 B) matched byte-for-byte, SHA-256
+ebcb6adb9aa7c7000406425bd68fe23aa284517d0232854467701f89f4abba26.
+The [0,0x8c000) prefix matched the previous C2 recovery fingerprint, SHA-256
+aa006bcadd4df5db8296439e0150dfe0fba316276207a197772a4221ca972d48.
+All three official flash writes passed verification. The local capture helper
+exited before a USB cold-boot trace was collected. This window has no AP_READY,
+association, DHCP or UDP sample.
+Restored [0,0x91000) and compared the readback byte-for-byte with each backup.
+Restored SHA-256 ebcb6adb9aa7c7000406425bd68fe23aa284517d0232854467701f89f4abba26.
+The original gagents_c2 application reached ready after reset. Serial released.
+Evidence: build/c2-wifi-softap/official-board-1/backup.txt, original-uart.log,
+restore.txt and restored-uart.log.
+
+Paired window, 2026-12-06
+Same ESP8684H v2.0 ECO4 and same iPhone. Mac retained its original network.
+The original gagents_c2 application reached ready. Two new reads of
+[0,0x91000) matched byte-for-byte and matched the prior full fingerprint
+ebcb6adb9aa7c7000406425bd68fe23aa284517d0232854467701f89f4abba26.
+The historical [0,0x8c000) prefix also matched.
+
+ESP-IDF came first. All three writes passed verification. An independent USB
+cold boot recorded AP_READY. The iPhone joined and got 192.168.4.2, then
+disconnected and rejoined. The new lease was 192.168.4.5, the same automatic
+IPv4 reported on the iPhone. The iPhone's a-Shell mini output confirmed
+192.168.4.1:45550, length 16 and nonce 9d61ce7e646fa7cef489def19fb3dfba.
+UART reported the same nonce with peer 192.168.4.5:53438. The phone output
+excerpt omitted the local port. The handset BSSID was not captured.
+Functional evidence passed before the self-built write began.
+Evidence: build/c2-wifi-softap/paired-board/official/{board.log,iphone.log,verification.txt}.
+
+GAgents followed. The merged write passed verification. A separate USB cold
+boot recorded AP_READY, AP_CLIENT_CONNECTED, and a new lease 192.168.4.2.
+The iPhone's complete output reported local 192.168.4.2:58066, peer
+192.168.4.1:45550, length 16 and nonce e19ca68cd8c7efd081fe3c35b8360650.
+The lease matched the phone's local address. The source port, length and
+full nonce matched UART. The handset BSSID was not captured.
+Evidence: build/c2-wifi-softap/paired-board/self/{board.log,iphone.log,verification.txt}.
+
+The two board-reported AP BSSIDs matched. The self-built check had already
+compared WIFI_IF_AP, the WPA Authenticator and netif before AP_READY.
+Public records omit the BSSID value, real client MAC and temporary credentials.
+
+After both rounds, [0,0x91000) was restored and all 593920 bytes of readback
+matched both new original reads. Restored SHA-256:
+ebcb6adb9aa7c7000406425bd68fe23aa284517d0232854467701f89f4abba26.
+The original gagents_c2 application reached ready on reset. Both captures had
+ended, and the serial device was released and returned to coordination.
+Evidence: build/c2-wifi-softap/paired-board/{backup.txt,original-uart.log,
+bssid-comparison.txt,restore.txt,restored-uart.log}.

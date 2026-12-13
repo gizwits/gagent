@@ -1,0 +1,35 @@
+2026-12-05, ESP8684-DevKitC-02, /dev/cu.usbserial-110, UART0 74880 8N1
+macOS 26.6.2, arm64, Rust 1.91.0. Native esptool v5.3.dev3, download baud 115200.
+Rust ROM probe: ESP32-C2 chip ID 12 and 4 MiB eFuse Flash capacity.
+Chip type:          ESP8684H (revision v2.0)
+Manufacturer: c8
+Device: 4016
+Detected flash size: 4MB
+
+The two independent ROM images matched native esptool ELF packing byte for byte.
+Validated erase upper bounds and native write verification in order:
+  ESP-IDF concurrent-diag: 0x2f000. Three segments verified.
+  Bare concurrent: 0x1000. One segment verified.
+  Kernel concurrent: 0x1000. One segment verified.
+  ESP-IDF concurrent: 0x2f000. Three segments verified.
+  Original Flash restore: 0x30000. One write verified.
+Native 'Hash of data verified.' notices: 9
+b'DIAG_HEAP main_total_bytes=212368 main_free_bytes=199556 main_used_bytes=12812 uart_install_bytes=1536\r\n'
+
+Two backup reads and the pre-write read matched [0x0, 0x30000) byte for byte.
+The post-restore read matched all three original reads byte for byte.
+Original and restored SHA-256: 35b905f9ef3fc6648e700894a54a1ba1a48e1c7f29106e71bbe09faa2d4e7613
+Before the first write and after restoration, the same UART markers were observed in order:
+  ESP-ROM:esp32c2-eco4-20240515
+  boot: ESP-IDF v6.0.1 2nd stage bootloader
+  app_init: Project name:     gagents_c2
+  app_init: ELF file SHA256:  ba21bd596...
+  main_task: Returned from app_main()
+  ready
+The board script closed the port after post-restore UART verification.
+
+Scored captures: 45. Independent short board checks: 3. Zero exits: 48/48.
+The independent recalculation reconstructed each scored frame from the raw host read batches.
+Sample archive SHA-256: 742ee059b56acae9e59376477ddf5296a844663473ee49607cc22547045fa6b4
+Pinned Rust sampler SHA-256, identical for both boards: 7b57cba27c4873ff19436e4eb34c4966c22fa9b59f9f74bcb8ac9d7539950226
+Make dry-run for STRESS_SECONDS=3 emitted --seconds "3" on the C2 UART command.

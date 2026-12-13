@@ -1,0 +1,69 @@
+ESP32-C3 Wi-Fi provisioning board evidence — 2026-12-07 (Asia/Shanghai)
+
+Board: ESP32-C3 v0.4, ROM chip ID 5, 40 MHz crystal, 4 MiB Flash.
+UART0: 115200 8N1. The Mac retained its current network during the tests.
+Shared raw evidence directory: build/c3-provision-board.NqrDWCfe/.
+The original application emitted four hello world lines. Two complete reads
+of [0x000000, 0x10c000) matched byte for byte before the first write.
+Backup SHA-256: aa32a1b6396c94b02b0a82c248b822906b392bee77dc862e5c548dbaea899f7c.
+
+Official SoftAP — wrong-password retry passed
+18:35:06 Security 2 session established.
+18:35:16 first credentials received.
+18:35:23 four-way handshake timeout (15), classified as authentication failure.
+18:35:36 corrected credentials received in the same boot.
+18:35:40 station associated. 18:35:41 DHCP IPv4 192.168.43.45.
+18:35:41 client queried connected status.
+Evidence: official-softap-wrong-right.log.
+
+Official SoftAP — independent reset passed
+18:28:33 ROM reported a new POWERON boot. 18:28:59 Security 2 established.
+18:29:07 credentials received. 18:29:11 station associated.
+18:29:12 DHCP IPv4 192.168.43.45. 18:29:17 client queried connected status.
+The operator reported the app's success screen.
+Evidence: official-softap-retry-2.log.
+
+In the initial SoftAP trial the station reached DHCP at 18:27:01, then
+disconnected with reason 3 before the app queried connected status. Another
+submission encountered reason 201. These events are diagnostic samples.
+Evidence: official-softap-retry.log.
+
+Official BLE — wrong-password retry passed
+18:41:06 Security 2 session established.
+18:41:20 first credentials received.
+18:41:29 four-way handshake timeout (15), classified as authentication failure.
+18:41:38 corrected credentials received in the same boot.
+18:41:44 station associated. 18:41:45 DHCP IPv4 192.168.43.45.
+18:41:48 client queried connected status and the app reported success.
+Evidence: official-ble-wrong-right.log.
+
+Official BLE — independent reset passed
+18:42:12 explicit EN reset and ROM POWERON boot.
+18:43:33 Security 2 established. 18:43:44 credentials received.
+18:43:50 station associated. 18:43:51 DHCP IPv4 192.168.43.45.
+18:43:54 client queried connected status. The operator confirmed completion.
+Evidence: official-ble-reset-success.log.
+
+Self-developed dual-entry image — hardware startup
+At 18:45:00 the image booted, accepted UART choice a, calibrated the PHY, and
+started SoftAP PROV_GAGENTS on channel 6 with address 192.168.4.1. No iPhone
+association event arrived during that capture window.
+At 18:54:46 an independent EN reset of the same image accepted UART choice b,
+calibrated the shared PHY, enabled the controller, and reported BLE advertising
+ready under the name PROV_GAGENTS. These startup samples precede phone testing.
+Evidence: self-softap-wrong-right.log and self-ble-start-check.log.
+
+Self-developed SoftAP — first association exposed a timeout-pool bug
+At 18:56:26 the original self-developed candidate started the SoftAP again.
+At 18:56:36 the iPhone associated. At 18:59:50 the STA associated on channel 1
+and hit a fatal lwIP sys_timeout assertion before reporting DHCP success.
+The running TCP timer and the AP DHCP server's recurring timer overlapped
+with the STA DHCP client's one-shot ARP conflict-probe timer. Provisioning
+now reserves two slots beyond LWIP_NUM_SYS_TIMEOUT_INTERNAL for the server
+and the probe. Station and SoftAP standalone rebuilds remained byte-identical.
+The host test in kernel/provision/host-test/dhcp-timeouts.sh reaches six live
+timers using the pinned lwIP implementation, runs both ARP probes and binds
+the lease. With five slots the same test reaches the board's fatal assertion.
+Updated application SHA-256:
+7d841ed0969b2adedf3130ebe654e7e70298874c1a4a94812d79855dc2c17101
+Evidence: self-softap-wrong-right-run2.log.

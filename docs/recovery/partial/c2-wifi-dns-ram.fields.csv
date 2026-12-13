@@ -1,0 +1,10 @@
+implementation,batch,trial,status,failure_stage,disconnect_reason
+gagents,ram,1,firmware_error,scan,
+gagents,ram,2,firmware_error,scan,
+gagents,ram,3,firmware_error,scan,
+idf,ram-before-reopen,1,firmware_error,scan,
+idf,ram-before-reopen,2,firmware_error,scan,
+idf,ram-before-reopen,3,firmware_error,scan,
+idf,ram-after-reopen,1,firmware_error,scan,
+idf,ram-after-reopen,2,firmware_error,scan,
+idf,ram-after-reopen,3,firmware_error,scan,

@@ -1,0 +1,120 @@
+ESP8684-DevKitC-02 C2 paired Station association diagnostic, 2026-12-06
+
+Same ESP8684H v2.0 ECO4 board and user-provided 2.4 GHz WPA2-PSK/CCMP hotspot.
+ROM chip ID 12, 26 MHz crystal, 4 MiB from eFuse and JEDEC c8 40 16.
+Both diagnostic builds used CPU 120 MHz, DIO Flash 30 MHz, UART 74880 and download 115200.
+The Mac used USB serial and kept its Wi-Fi connection. The user entered credentials locally.
+Association probe lines and results come from the UART event allowlist.
+
+Sequence and outcome
+
+1. ESP-IDF associated on attempt 1 and completed DNS. Submitting the authentication
+   request preceded the open-auth receive marker by 4212 us. RSSI was -55 dBm.
+2. Self-built Station scanned the same target on channel 6 at -51 dBm. Attempts 1 and 4
+   submitted authentication requests and ran the driver's auth timeout 1000639 us and
+   1000622 us later. The high-MAC auth RX entry count and decode count were zero.
+   Attempts 2 and 3 had no authentication request. Retry reasons were 2, 205 and 201.
+   The final reason was 2 (AUTH_EXPIRE). Association was not reached.
+3. ESP-IDF associated on attempt 1 and completed DNS again. Submitting the authentication
+   request preceded the open-auth receive marker by 4651 us. RSSI was -54 dBm.
+
+TX counts record driver requests; over-the-air transmission and ACK require lower-layer
+evidence. Zero high-MAC RX leaves the peer response and lower-layer receive/filter path
+unresolved. Both boot paths had identical sampled Wi-Fi clock-enable and BBPLL values.
+ESP-IDF selected RTC slow as the low-power source and populated the slow-clock calibration
+and XTAL fields. The self-built Station selected the 8M source with both fields zero.
+The clock difference remains a candidate for a controlled follow-up.
+
+Build and flash evidence
+
+ESP-IDF v6.0.1 linux/arm64 manifest
+sha256:622e2c779f855334d1ec093eafc3b767e4a70fec2b7bfaa63863a80a782af7b7
+The fixed C2 libnet80211.a SHA-256 matched on host and inside the comparator container
+43d7a16760e772375d886d6d9b1cb8d07a8d40f0ccd598d92c17245dc503f8d1
+Every written image segment passed esptool verification in all three runs.
+The original range [0,0x8b000) was read twice. Both copies matched the prior backup digest.
+After restoration, a third readback matched both original backups byte for byte.
+The restored application reproduced the original boot and ready markers after reset.
+
+Original A, original B and restored readback each 569344 bytes
+SHA-256 d2e0f4f740ad7f5c10daa9d9bbf5ee23c97a4eaed04608f91731bb0e6d5c4324
+
+Original and restored UART
+
+ESP-ROM:esp32c2-eco4-20240515
+Project name: gagents_c2
+ELF file SHA256: ba21bd596...
+ready
+
+Offline candidate verification
+
+Vendor .LANCHOR85 -> wifi_log call 0x16a: not auth state, ignore
+Vendor .LANCHOR86 -> wifi_log call 0x474: recv auth: seq=%d, status=%d, algo=%d
+self-assoc 1066492 B ELF SHA-256 92c136eb01bb93693a28bf573a35933caeba06781c085b3737dde54a82c83770
+self-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+self-assoc not auth state, ignore return=sta_recv_mgmt+0x172 format=0x3c0475f8 .flash_rodata file-backed; wrapper uses return PC
+self-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x47c format=0x3c047610 .flash_rodata file-backed; wrapper uses return PC
+idf-assoc 6819400 B ELF SHA-256 8330ed75db17e595eb5112181efce0b0ec8c150a94efa25bf108c5a3d10c8e09
+idf-assoc verified two auth submissions, pre-state receive counter, decoded receive log, and auth timeout in linked ELF
+idf-assoc not auth state, ignore return=sta_recv_mgmt+0x166 format=0x3c0749c4 .flash.rodata_noload SHT_NOBITS; wrapper uses return PC
+idf-assoc recv auth: seq=%d, status=%d, algo=%d return=sta_recv_mgmt+0x450 format=0x3c0749dc .flash.rodata_noload SHT_NOBITS; wrapper uses return PC
+phy_init_data identical in both ELFs 128 B SHA-256 c967fb743e914128f4d05d2b108a655e4d5318c3a9842597d26fe98039556d72
+g_pm_cfg identical in both ELFs 76 B SHA-256 eba2cfa5ce5535bfb15cfcf9d6098a57934ddb6ae0b3b3c6ad34688cf7046590
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=120
+CONFIG_XTAL_FREQ=26
+CONFIG_ESPTOOLPY_FLASHFREQ="30m"
+CONFIG_ESP32C2_REV_MIN_FULL=200
+self-assoc 0x000000 372140 B erase_end=0x05b000 SHA-256 949a7824186c322a650a03a29ba6d6a25ec92e7e1d0cc48d607825e31017e38c
+self-assoc 91 erase sectors
+idf-assoc 0x000000 17056 B erase_end=0x005000 SHA-256 168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09
+idf-assoc 0x008000 3072 B erase_end=0x009000 SHA-256 7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+idf-assoc 0x010000 501808 B erase_end=0x08b000 SHA-256 9ef1b6271a54047f4933e1ab86570f39e86cfb96a21fd8a28d8775de4d321807
+idf-assoc 129 erase sectors
+Highest exclusive erase end 0x08b000
+
+1-idf-assoc
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-55
+WIFI ASSOCIATED
+WIFI ASSOC_PROBE result=1 attempts=1
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=158780 rx_us=162992 timeout_us=0
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=00371e00 xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=00371e00 xtal=001a001a pll=2900e444
+WIFI DNS_OK resolver=172.20.10.1 port=53 name=example.com addr=172.66.147.243
+
+2-self-assoc
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-51
+WIFI RETRY stage=association reason=2 attempt=2 backoff_ms=200
+WIFI RETRY stage=association reason=205 attempt=3 backoff_ms=400
+WIFI RETRY stage=association reason=201 attempt=4 backoff_ms=800
+WIFI FAIL stage=association reason=2
+WIFI ASSOC_PROBE result=0 attempts=4
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=1 tx_us=447293 rx_us=0 timeout_us=1447932
+WIFI ASSOC_PROBE attempt=2 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=2 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=3 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=3 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=4 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=4 tx_us=19956 rx_us=0 timeout_us=1020578
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+
+3-idf-assoc-after
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-54
+WIFI ASSOCIATED
+WIFI ASSOC_PROBE result=1 attempts=1
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=158776 rx_us=163427 timeout_us=0
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=00371fb1 xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=00371fb1 xtal=001a001a pll=2900e444
+WIFI DNS_OK resolver=172.20.10.1 port=53 name=example.com addr=172.66.147.243

@@ -1,0 +1,12 @@
+backend_requested,trial,status,failure_stage,rom,ssid_sent_us,mode_sent_us,password_sent_us,driver_ready_us,dns_ok_us,ram_us,channel,rssi_dbm,associated,lease,mask,resolver,answer,disconnect_reason,free_bytes,largest_block,heap_managed_bytes,rtc_free_bytes,rtc_managed_bytes,probe_heap_bytes,scan_found_us,associated_us,ip_ready_us,pbkdf2_us,eapol_us,pbkdf2_calls,pbkdf2_hw_calls,backend_measurement,scan_us,wpa2_us,dhcp_us,dns_us
+hardware,1,pass,,,,,,,3081550,,,,,,,,,,,,,,,,,,,430929,30880,1,1,,,,,
+hardware,2,firmware_error,association,,,,1453021,,,,6,-46,,,,,,204,,,,,,,,,,,,,,,,,,
+hardware,3,pass,,,,,,,3100407,,,,,,,,,,,,,,,,,,,430881,63128,1,1,,,,,
+hardware,7,firmware_error,association,,,,1447633,,,,6,-45,,,,,,201,,,,,,,,,,,,,,,,,,
+hardware,9,firmware_error,association,,,,1447433,,,,6,-45,,,,,,204,,,,,,,,,,,,,,,,,,
+software,1,firmware_error,association,,,,1449528,,,,6,-45,,,,,,2,,,,,,,1449230,,,,,,,,,,,
+software,2,firmware_error,association,,,,1448965,,,,6,-43,,,,,,201,,,,,,,1448844,,,,,,,,,,,
+software,3,pass,,,,,1449144,,4895822,,,-44,,,,,,,,,,,,,1448975,3317822,,1712702,46051,1,0,,,,,
+software,4,pass,,,,,1447823,,4361070,,,-45,,,,,,,,,,,,,1447792,3310984,,1712711,85876,1,0,,,,,
+software,5,firmware_error,association,,,,1448207,,,,6,-45,,,,,,201,,,,,,,1448142,,,,,,,,,,,
+software,6,pass,,,,,1449426,,4394270,,,-45,,,,,,,,,,,,,1449371,3313588,,1712668,32294,1,0,,,,,

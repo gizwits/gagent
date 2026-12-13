@@ -1,0 +1,67 @@
+menu "GAgent phase-one comparator"
+
+choice GAGENTS_WORKLOAD
+    prompt "Application workload"
+    default GAGENTS_WORKLOAD_HELLO
+
+    config GAGENTS_WORKLOAD_HELLO
+        bool "Hello World"
+
+    config GAGENTS_WORKLOAD_I2C
+        bool "I2C master"
+
+    config GAGENTS_WORKLOAD_PERIODIC
+        bool "Two periodic tasks"
+
+    config GAGENTS_WORKLOAD_CLI
+        bool "Standalone UART command line"
+
+    config GAGENTS_WORKLOAD_CONCURRENT
+        bool "UART command line and two periodic tasks"
+
+    config GAGENTS_WORKLOAD_BLE
+        bool "Minimal NimBLE GATT server"
+
+    config GAGENTS_WORKLOAD_WIFI
+        bool "Wi-Fi Station"
+
+    config GAGENTS_WORKLOAD_WIFI_AP
+        bool "Wi-Fi SoftAP"
+        depends on IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C2
+endchoice
+
+config GAGENTS_CLI_DIAGNOSTICS
+    bool "Report UART CLI runtime heap usage"
+    depends on GAGENTS_WORKLOAD_CLI || GAGENTS_WORKLOAD_CONCURRENT
+    default n
+
+config GAGENTS_BLE_DIAGNOSTICS
+    bool "Report NimBLE runtime heap usage"
+    depends on GAGENTS_WORKLOAD_BLE
+    default n
+
+config GAGENTS_WIFI_DIAGNOSTICS
+    bool "Report Wi-Fi runtime internal heap usage"
+    depends on GAGENTS_WORKLOAD_WIFI || GAGENTS_WORKLOAD_WIFI_AP
+    default n
+
+if GAGENTS_WORKLOAD_I2C
+
+config GAGENTS_I2C_ADDRESS
+    hex "7-bit I2C address"
+    range 0x08 0x77
+    default 0x48
+
+config GAGENTS_I2C_READ_REGISTER
+    bool "Read one register after a successful probe"
+    default n
+
+config GAGENTS_I2C_REGISTER
+    hex "8-bit register address"
+    depends on GAGENTS_I2C_READ_REGISTER
+    range 0x00 0xff
+    default 0x00
+
+endif
+
+endmenu

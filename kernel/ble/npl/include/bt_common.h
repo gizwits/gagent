@@ -1,0 +1,8 @@
+#ifndef GAGENTS_NIMBLE_BT_COMMON_H
+#define GAGENTS_NIMBLE_BT_COMMON_H
+
+#define TRUE 1
+#define FALSE 0
+#define BT_HCI_LOG_INCLUDED 0
+
+#endif

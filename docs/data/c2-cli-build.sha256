@@ -1,0 +1,8 @@
+3f9a8dfc501dac97041115f2b1c0f239bc21916a7016e576a5cf710c4eba8213  build/esp8684-devkitc-02/bare/cli/4mib/cli.bin
+437417579edfe28bf8c17c39c1f40d015908fd27dd502e97aa9b2e100db4e51e  build/esp8684-devkitc-02/kernel/cli/4mib/cli.bin
+e84fe7a48cef3a17f788b029c7255c2ec71dcf330ecdc2f4ee8e0e16ded6df74  comparators/esp-idf/build/esp32c2/cli/bootloader/bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  comparators/esp-idf/build/esp32c2/cli/partition_table/partition-table.bin
+6c4d0a81658dca6802925ef9bb74c4fbc12b15dca3dd881a277d34335cede4c6  comparators/esp-idf/build/esp32c2/cli/gagents_c2.bin
+e84fe7a48cef3a17f788b029c7255c2ec71dcf330ecdc2f4ee8e0e16ded6df74  comparators/esp-idf/build/esp32c2/cli-diag/bootloader/bootloader.bin
+7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820  comparators/esp-idf/build/esp32c2/cli-diag/partition_table/partition-table.bin
+71bf5ceb44db36864cd4477639c791ff6189d6a303768112ee38fb6907b45995  comparators/esp-idf/build/esp32c2/cli-diag/gagents_c2.bin

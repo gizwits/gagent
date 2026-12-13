@@ -1,0 +1,218 @@
+ESP8684-DevKitC-02 ECO4 default Wi-Fi PTI and authentication TX queue, 2026-12-06
+
+Same board and WPA2-PSK/CCMP 2.4 GHz phone hotspot throughout this four-image
+sequence. ROM ID 12, ESP8684H v2.0, 26 MHz XTAL, 4 MiB from both eFuse and
+JEDEC c84016. Both station builds use CPU 120 MHz and DIO Flash at 30 MHz.
+Application UART 74880, download 115200. Mac Wi-Fi connection stayed in place.
+SSID and password were entered on the Mac and passed through memory.
+
+All four boots found the target on channel 6. ESP-IDF passed association and
+an example.com A query over UDP 53 to the first DHCP resolver before and after
+the self-built runs. On baseline self, attempts 1 and 3 accepted the target
+descriptor and set both queue enable/valid bits. Both attempts reported a
+matched ROM type-1 queue timeout while the target descriptor still matched.
+The first arm-to-timeout observations were 934873 and 1021571 MAC TSF us.
+Those observations include IRQ and PP scheduling. There was no matching normal
+PMD result, no authentication response at DMA, PP or high MAC, and association
+eventually failed with reason 205. Attempts 2 and 4 had no tagged arm.
+
+The baseline read default TX PTI 0. The candidate only preserved ECO4 ROM's
+event-15 input and read default TX PTI 1. Its first authentication attempt
+matched the armed queue and descriptor, returned MAC PMD 0, received the target
+authentication response at DMA, PP and high MAC, associated, obtained DHCP and
+reported DNS_OK. Both official boots gave the same positive path. The three
+positive boots updated all three sampled queue timestamp words (mask 7).
+Neither baseline timeout updated them. This distinguishes hardware progress
+from merely arming a queue. The evidence leaves the baseline's over-the-air
+emission and ACK state unresolved without a matched normal PMD or RF capture.
+
+Per-frame queue PTI was 0 and AIFSN was 2 at every tagged arm. The values 1, 3
+and 0 in params[21:12] are randomized EDCA backoff, as independently verified
+at the ECO4 lmacTxFrame RNG read and hal_mac_tx_config_edca insertion. The
+timeout field at params[11:0] was 1023 in the positive boots and 913/998 for
+the baseline's target arms. The sampled CCA configuration, MAC/PHY control
+bits, clock enable and interrupt mask were equal at the target arms.
+Software and external coexistence remained disabled.
+
+Image app SHA-256 by experimental role
+ESP-IDF         92bb69f732515f8da8067c3753024525ca4f32a1efce3fd23987228555698e09
+Self baseline   de13b76a627fc2e8f32020cfe802c78cefcc4784ba105ce19b17bce5e2f3b57b
+Self PTI only   96d1a271bbef33562b03c2acba8d23626ea40f8e302e16816773605fc307b51c
+ESP-IDF boot    168ee48c0742edc736a7864934e75707b50c33121e9640005c110f7f26de3c09
+ESP-IDF table   7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820
+ESP-IDF platform linux/arm64 manifest
+sha256:622e2c779f855334d1ec093eafc3b767e4a70fec2b7bfaa63863a80a782af7b7
+
+Full backup and readback
+The two prewrite copies and restored copy match byte for byte over the complete
+[0,0x8c000) range, 573440 B. Every write passed esptool segment verification.
+Full readback SHA-256
+aa006bcadd4df5db8296439e0150dfe0fba316276207a197772a4221ca972d48
+Original [0,0x8b000) prefix SHA-256
+d2e0f4f740ad7f5c10daa9d9bbf5ee23c97a4eaed04608f91731bb0e6d5c4324
+Original reset markers before and after Flash restoration
+ESP-ROM:esp32c2-eco4-20240515
+Project name: gagents_c2
+ELF file SHA256: ba21bd596...
+ready
+
+Default-source build regression
+Promoted only the C2 callback behavior to kernel/wifi/os.c. The released C2
+coex_pti instructions match the tested candidate, and the default C2 rebuild
+has valid ECO4/4 MiB/DIO30 headers. The default non-probe image SHA-256 is
+aa38405f133a6fff3792baf236b24abde9babb31d672afcb3f8ee97151cb68eb
+C3 Station rebuilt and byte-compared to the 9177500 baseline, SHA-256
+4da41b7969a1e082510b42cecb65d68683a4e633f8d7d36ac7f07cc4a5b700e5
+Prior C2 and C3 BLE build artifacts matched their recorded baselines.
+The board ran the instrumented PTI candidate. The default C2 image has been
+built offline. This round gives one successful PTI-candidate boot and does
+not establish repeated-run reliability or release benchmark results.
+
+Sanitized UART samples follow in flash order.
+
+1-idf-mac-1.txt
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-11
+WIFI ASSOCIATED
+WIFI ASSOC_PROBE result=1 attempts=1
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=182147 rx_us=186227 timeout_us=0
+WIFI MAC_PROBE driver_registered=1
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=1 policy0=002 policy1=000
+WIFI MAC_PROBE attempt=1 arm=1 done=1 success=1 ack_timeout=0 other=0 pmd=0001 mode=02
+WIFI MAC_PROBE attempt=1 mgmt_out=1 tagged_queue=1 tagged_pmd=1 rejected=00
+WIFI MAC_PROBE attempt=1 arm_seen=6 arm_queues=01 pmd_seen=5 pmd_queues=01 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=1 irq_rx=14 irq_tx=5 irq_watchdog=0 mac_or=010040a0 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=10 auth=1 to_sta=1 from_ap=1 flags=1 pp_auth=1 pp_drop=0
+WIFI TXQ_PROBE attempt=1 timeout_events=0 timeout_queues=00 tagged_timeouts=0 pre_control=016
+WIFI TXQ_PROBE attempt=1 event=arm queue=01 control=c16 params=020013ff desc=1
+WIFI TXQ_PROBE attempt=1 event=arm mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=0 ts_change=0
+WIFI TXQ_PROBE attempt=1 event=arm irq_mask=80080 irq_select=00000 default_pti=1 tsf_delta=0
+WIFI TXQ_PROBE attempt=1 event=done queue=01 control=016 params=020013ff desc=1
+WIFI TXQ_PROBE attempt=1 event=done mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=1 ts_change=7
+WIFI TXQ_PROBE attempt=1 event=done irq_mask=80080 irq_select=00000 default_pti=1 tsf_delta=824
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=00373976 xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=00373976 xtal=001a001a pll=2900e444
+WIFI DNS_OK resolver=172.20.10.1 port=53 name=example.com addr=104.20.23.154
+
+2-self-mac-1.txt
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-9
+WIFI RETRY stage=association reason=2 attempt=2 backoff_ms=200
+WIFI RETRY stage=association reason=205 attempt=3 backoff_ms=400
+WIFI RETRY stage=association reason=2 attempt=4 backoff_ms=800
+WIFI FAIL stage=association reason=205
+WIFI ASSOC_PROBE result=0 attempts=4
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=1 tx_us=450588 rx_us=0 timeout_us=1451268
+WIFI ASSOC_PROBE attempt=2 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=2 tx_us=0 rx_us=0 timeout_us=0
+WIFI ASSOC_PROBE attempt=3 tx=1 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=1
+WIFI ASSOC_PROBE attempt=3 tx_us=96965 rx_us=0 timeout_us=1097689
+WIFI ASSOC_PROBE attempt=4 tx=0 rx_handler=0 rx_decoded=0 rx_open_success=0 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=4 tx_us=0 rx_us=0 timeout_us=0
+WIFI MAC_PROBE driver_registered=1
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=0 policy0=000 policy1=000
+WIFI MAC_PROBE attempt=1 arm=1 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=02
+WIFI MAC_PROBE attempt=1 mgmt_out=1 tagged_queue=1 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=1 arm_seen=12 arm_queues=01 pmd_seen=0 pmd_queues=00 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=1 irq_rx=14 irq_tx=0 irq_watchdog=13 mac_or=01084020 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=13 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI TXQ_PROBE attempt=1 timeout_events=13 timeout_queues=01 tagged_timeouts=1 pre_control=016
+WIFI TXQ_PROBE attempt=1 event=arm queue=01 control=c16 params=02003391 desc=1
+WIFI TXQ_PROBE attempt=1 event=arm mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=0 ts_change=0
+WIFI TXQ_PROBE attempt=1 event=arm irq_mask=80080 irq_select=00000 default_pti=0 tsf_delta=0
+WIFI TXQ_PROBE attempt=1 event=timeout queue=01 control=c16 params=02003391 desc=1
+WIFI TXQ_PROBE attempt=1 event=timeout mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=1 ts_change=0
+WIFI TXQ_PROBE attempt=1 event=timeout irq_mask=80080 irq_select=00000 default_pti=0 tsf_delta=934873
+WIFI MAC_PROBE attempt=2 arm=0 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=00
+WIFI MAC_PROBE attempt=2 mgmt_out=0 tagged_queue=0 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=2 arm_seen=11 arm_queues=01 pmd_seen=0 pmd_queues=00 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=2 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=0
+WIFI MAC_PROBE attempt=2 irq_rx=29 irq_tx=0 irq_watchdog=11 mac_or=01084020 phy_or=00000000
+WIFI MAC_PROBE attempt=2 desc=30 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI TXQ_PROBE attempt=2 timeout_events=11 timeout_queues=01 tagged_timeouts=0 pre_control=000
+WIFI MAC_PROBE attempt=3 arm=1 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=02
+WIFI MAC_PROBE attempt=3 mgmt_out=1 tagged_queue=1 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=3 arm_seen=2 arm_queues=01 pmd_seen=0 pmd_queues=00 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=3 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=3 irq_rx=17 irq_tx=0 irq_watchdog=2 mac_or=01084020 phy_or=00000000
+WIFI MAC_PROBE attempt=3 desc=17 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI TXQ_PROBE attempt=3 timeout_events=2 timeout_queues=01 tagged_timeouts=1 pre_control=016
+WIFI TXQ_PROBE attempt=3 event=arm queue=01 control=c16 params=020033e6 desc=1
+WIFI TXQ_PROBE attempt=3 event=arm mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=0 ts_change=0
+WIFI TXQ_PROBE attempt=3 event=arm irq_mask=80080 irq_select=00000 default_pti=0 tsf_delta=0
+WIFI TXQ_PROBE attempt=3 event=timeout queue=01 control=c16 params=020033e6 desc=1
+WIFI TXQ_PROBE attempt=3 event=timeout mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=1 ts_change=0
+WIFI TXQ_PROBE attempt=3 event=timeout irq_mask=80080 irq_select=00000 default_pti=0 tsf_delta=1021571
+WIFI MAC_PROBE attempt=4 arm=0 done=0 success=0 ack_timeout=0 other=0 pmd=0000 mode=00
+WIFI MAC_PROBE attempt=4 mgmt_out=0 tagged_queue=0 tagged_pmd=0 rejected=00
+WIFI MAC_PROBE attempt=4 arm_seen=1 arm_queues=01 pmd_seen=0 pmd_queues=00 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=4 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=0
+WIFI MAC_PROBE attempt=4 irq_rx=20 irq_tx=0 irq_watchdog=0 mac_or=01004020 phy_or=00000000
+WIFI MAC_PROBE attempt=4 desc=20 auth=0 to_sta=0 from_ap=0 flags=0 pp_auth=0 pp_drop=0
+WIFI TXQ_PROBE attempt=4 timeout_events=0 timeout_queues=00 tagged_timeouts=0 pre_control=000
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+
+3-self-pti-1.txt
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-11
+WIFI ASSOC_PROBE result=1 attempts=1
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=370823 rx_us=375461 timeout_us=0
+WIFI MAC_PROBE driver_registered=1
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=1 policy0=002 policy1=000
+WIFI MAC_PROBE attempt=1 arm=1 done=1 success=1 ack_timeout=0 other=0 pmd=0001 mode=02
+WIFI MAC_PROBE attempt=1 mgmt_out=1 tagged_queue=1 tagged_pmd=1 rejected=00
+WIFI MAC_PROBE attempt=1 arm_seen=5 arm_queues=01 pmd_seen=5 pmd_queues=01 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=1 irq_rx=12 irq_tx=5 irq_watchdog=0 mac_or=010040a0 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=6 auth=1 to_sta=1 from_ap=1 flags=1 pp_auth=1 pp_drop=0
+WIFI TXQ_PROBE attempt=1 timeout_events=0 timeout_queues=00 tagged_timeouts=0 pre_control=016
+WIFI TXQ_PROBE attempt=1 event=arm queue=01 control=c16 params=020003ff desc=1
+WIFI TXQ_PROBE attempt=1 event=arm mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=0 ts_change=0
+WIFI TXQ_PROBE attempt=1 event=arm irq_mask=80080 irq_select=00000 default_pti=1 tsf_delta=0
+WIFI TXQ_PROBE attempt=1 event=done queue=01 control=016 params=020003ff desc=1
+WIFI TXQ_PROBE attempt=1 event=done mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=1 ts_change=7
+WIFI TXQ_PROBE attempt=1 event=done irq_mask=80080 irq_select=00000 default_pti=1 tsf_delta=821
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=02001001 slow_cal=00000000 xtal=00000000 pll=2900e444
+WIFI ASSOCIATED
+WIFI DNS_OK resolver=172.20.10.1 port=53 name=example.com addr=104.20.23.154
+
+4-idf-mac-after-1.txt
+
+ESP-ROM:esp32c2-eco4-20240515
+WIFI DRIVER_READY
+WIFI SCAN_FOUND channel=6 rssi=-57
+WIFI ASSOCIATED
+WIFI ASSOC_PROBE result=1 attempts=1
+WIFI ASSOC_PROBE attempt=1 tx=1 rx_handler=1 rx_decoded=1 rx_open_success=1 rx_wrong_state=0 auth_timeout=0
+WIFI ASSOC_PROBE attempt=1 tx_us=157102 rx_us=162255 timeout_us=0
+WIFI MAC_PROBE driver_registered=1
+WIFI MAC_PROBE install=0 sta_slots=1 bssid_slots=1 policy0=002 policy1=000
+WIFI MAC_PROBE attempt=1 arm=1 done=1 success=1 ack_timeout=0 other=0 pmd=0001 mode=02
+WIFI MAC_PROBE attempt=1 mgmt_out=1 tagged_queue=1 tagged_pmd=1 rejected=00
+WIFI MAC_PROBE attempt=1 arm_seen=6 arm_queues=01 pmd_seen=6 pmd_queues=01 driver_done=0 driver_success=0
+WIFI MAC_PROBE attempt=1 arm_policy0=000 arm_policy1=000 arm_bssid_enabled=1
+WIFI MAC_PROBE attempt=1 irq_rx=12 irq_tx=6 irq_watchdog=0 mac_or=010040a0 phy_or=00000000
+WIFI MAC_PROBE attempt=1 desc=7 auth=1 to_sta=1 from_ap=1 flags=1 pp_auth=1 pp_drop=0
+WIFI TXQ_PROBE attempt=1 timeout_events=0 timeout_queues=00 tagged_timeouts=0 pre_control=016
+WIFI TXQ_PROBE attempt=1 event=arm queue=01 control=c16 params=020003ff desc=1
+WIFI TXQ_PROBE attempt=1 event=arm mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=0 ts_change=0
+WIFI TXQ_PROBE attempt=1 event=arm irq_mask=80080 irq_select=00000 default_pti=1 tsf_delta=0
+WIFI TXQ_PROBE attempt=1 event=done queue=01 control=016 params=020003ff desc=1
+WIFI TXQ_PROBE attempt=1 event=done mac=00 cca=000001bf phy=00000 sys=10000002 clock=ffffffdf ts_valid=1 ts_change=7
+WIFI TXQ_PROBE attempt=1 event=done irq_mask=80080 irq_select=00000 default_pti=1 tsf_delta=814
+WIFI ASSOC_PROBE clocks=before wifi=ffffffdf lp_src=01001001 slow_cal=00374fb1 xtal=001a001a pll=2900e444
+WIFI ASSOC_PROBE clocks=after wifi=ffffffdf lp_src=01001001 slow_cal=00374fb1 xtal=001a001a pll=2900e444
+WIFI DNS_OK resolver=172.20.10.1 port=53 name=example.com addr=104.20.23.154
